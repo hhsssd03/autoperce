@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오토퍼스 — 자동차·화물 통합 플랫폼</title>
+<style>
+:root {
+  --primary:#1a3c6e; --primary-l:#2d5f9e; --primary-d:#0f2444;
+  --accent:#f97316; --success:#16a34a;
+  --g50:#f9fafb; --g100:#f3f4f6; --g200:#e5e7eb; --g300:#d1d5db;
+  --g500:#6b7280; --g700:#374151; --g900:#111827;
+  --sh:0 4px 20px rgba(0,0,0,.08); --sh2:0 8px 40px rgba(0,0,0,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;background:var(--g50);color:var(--g900);min-height:100vh}
+
+/* ── SCREENS ── */
+.screen{display:none}
+.screen.active{display:block}
+#sc-login.active{display:flex}
+
+/* ── HEADER ── */
+.hdr{background:var(--primary);color:#fff;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.hdr-logo{font-size:20px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
+.logo-badge{background:var(--accent);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px}
+.hdr-right{display:flex;align-items:center;gap:12px}
+.hdr-user{font-size:13px;color:rgba(255,255,255,.75)}
+.btn-hdr{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:5px 14px;font-size:13px;cursor:pointer;font-family:inherit;transition:background .15s}
+.btn-hdr:hover{background:rgba(255,255,255,.25)}
+.btn-back{background:none;border:none;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:6px;font-family:inherit}
+.btn-back:hover{background:rgba(255,255,255,.15)}
+
+/* ══════════════════════════════
+   LOGIN
+══════════════════════════════ */
+#sc-login{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-l) 100%);min-height:100vh;align-items:center;justify-content:center}
+
+.login-wrap{width:100%;max-width:420px;padding:24px}
+.login-logo{text-align:center;margin-bottom:32px}
+.login-logo .brand{font-size:26px;font-weight:800;color:#fff;letter-spacing:-.5px}
+.login-logo .sub{font-size:13px;color:rgba(255,255,255,.65);margin-top:6px}
+
+.login-card{background:#fff;border-radius:18px;padding:36px 40px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.lform-group{margin-bottom:18px}
+.lform-group label{display:block;font-size:12px;font-weight:700;color:var(--g700);margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase}
+.lform-group input{width:100%;padding:11px 14px;border:1.5px solid var(--g200);border-radius:8px;font-size:14px;font-family:inherit;color:var(--g900);outline:none;transition:border-color .15s}
+.lform-group input:focus{border-color:var(--primary)}
+.btn-login-submit{width:100%;padding:13px;margin-top:6px;background:var(--primary);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s}
+.btn-login-submit:hover{background:var(--primary-d)}
+.login-note{text-align:center;font-size:12px;color:var(--g500);margin-top:14px}
+
+/* ══════════════════════════════
+   LANDING
+══════════════════════════════ */
+.hero{background:linear-gradient(135deg,var(--primary),var(--primary-l));color:#fff;text-align:center;padding:60px 24px 50px}
+.hero h1{font-size:28px;font-weight:800;margin-bottom:10px;letter-spacing:-1px}
+.hero p{font-size:15px;color:rgba(255,255,255,.8)}
+
+.svc-cards{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:820px;margin:-32px auto 0;padding:0 24px 60px}
+.svc-card{background:#fff;border-radius:16px;padding:30px 26px;box-shadow:var(--sh2);cursor:pointer;transition:all .2s;border:2px solid transparent;position:relative;overflow:hidden}
+.svc-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.svc-card.car::before{background:var(--primary)}
+.svc-card.cargo::before{background:var(--accent)}
+.svc-card:hover{transform:translateY(-4px);box-shadow:0 12px 48px rgba(0,0,0,.15)}
+.svc-card.car:hover{border-color:var(--primary)}
+.svc-card.cargo:hover{border-color:var(--accent)}
+.card-ico{font-size:42px;margin-bottom:14px}
+.card-title{font-size:19px;font-weight:800;margin-bottom:8px}
+.card-desc{font-size:13px;color:var(--g500);line-height:1.7;margin-bottom:18px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+.tag{font-size:11.5px;padding:3px 9px;border-radius:20px;font-weight:600}
+.tag-b{background:#eff6ff;color:var(--primary)}.tag-o{background:#fff7ed;color:#ea580c}
+.card-btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:8px;font-size:14px;font-weight:700;border:none;cursor:pointer;font-family:inherit;transition:all .15s}
+.cb-blue{background:var(--primary);color:#fff}.cb-orange{background:var(--accent);color:#fff}
+.card-btn:hover{opacity:.9;transform:translateX(2px)}
+
+/* ══════════════════════════════
+   FLOW GUIDE
+══════════════════════════════ */
+.flow-hero{background:linear-gradient(135deg,var(--primary),var(--primary-l));color:#fff;text-align:center;padding:48px 24px 40px}
+.flow-hero h2{font-size:24px;font-weight:800;margin-bottom:8px;letter-spacing:-.5px}
+.flow-hero p{font-size:14px;color:rgba(255,255,255,.8)}
+
+.flow-wrap{max-width:960px;margin:0 auto;padding:40px 24px 60px}
+.flow-title{font-size:18px;font-weight:800;color:var(--primary);text-align:center;margin-bottom:32px}
+
+.flow-steps{display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding-bottom:8px;padding-top:12px}
+.flow-step{flex:1;min-width:130px;display:flex;flex-direction:column;align-items:center;position:relative}
+.flow-step+.flow-step::before{content:'→';position:absolute;left:-16px;top:28px;font-size:20px;color:var(--accent);font-weight:800}
+.step-bubble{width:60px;height:60px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:12px;box-shadow:0 4px 12px rgba(26,60,110,.25)}
+.step-num{position:absolute;top:-8px;right:-4px;background:var(--accent);color:#fff;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.step-name{font-size:13px;font-weight:800;color:var(--g900);text-align:center;margin-bottom:6px}
+.step-desc{font-size:11.5px;color:var(--g500);text-align:center;line-height:1.5;padding:0 4px}
+
+.flow-cta{text-align:center;margin-top:40px}
+.btn-start{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:15px 48px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;transition:all .15s;box-shadow:0 4px 16px rgba(249,115,22,.3)}
+.btn-start:hover{background:#ea580c;transform:translateY(-2px);box-shadow:0 8px 24px rgba(249,115,22,.35)}
+
+.flow-note{background:#fff;border-radius:12px;padding:20px 24px;margin-top:32px;box-shadow:var(--sh);border-left:4px solid var(--accent)}
+.flow-note-title{font-size:13px;font-weight:800;color:var(--accent);margin-bottom:8px}
+.flow-note p{font-size:13px;color:var(--g700);line-height:1.7}
+
+/* ══════════════════════════════
+   WIZARD
+══════════════════════════════ */
+.wiz-wrap{max-width:700px;margin:0 auto;padding:28px 24px 60px}
+.wiz-prog{display:flex;align-items:center;margin-bottom:32px;overflow-x:auto;padding-bottom:4px}
+.step-item{display:flex;flex-direction:column;align-items:center;flex:1;position:relative;min-width:60px}
+.step-c{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;border:2px solid var(--g300);background:#fff;color:var(--g500);transition:all .3s;z-index:1}
+.step-c.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.step-c.done{background:var(--success);border-color:var(--success);color:#fff}
+.step-lbl{font-size:10px;color:var(--g500);margin-top:5px;text-align:center;white-space:nowrap}
+.step-lbl.active{color:var(--primary);font-weight:700}
+.step-conn{flex:1;height:2px;background:var(--g200);margin:0 -2px;position:relative;top:-12px;z-index:0;transition:background .3s;min-width:8px}
+.step-conn.done{background:var(--success)}
+
+.wiz-card{background:#fff;border-radius:16px;padding:32px;box-shadow:var(--sh)}
+.wiz-step{display:none}.wiz-step.active{display:block}
+.step-title{font-size:20px;font-weight:800;color:var(--primary);margin-bottom:6px}
+.step-sub{font-size:13px;color:var(--g500);margin-bottom:26px}
+
+/* ── FORM ── */
+.frow{margin-bottom:20px}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+label{display:block;font-size:12.5px;font-weight:700;color:var(--g700);margin-bottom:6px}
+.req{color:#ef4444;margin-left:2px}
+input[type=text],input[type=date],input[type=number],input[type=tel],input[type=email],input[type=datetime-local],select,textarea{width:100%;padding:10px 13px;border:1.5px solid var(--g200);border-radius:8px;font-size:14px;font-family:inherit;color:var(--g900);background:#fff;transition:border-color .15s;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+textarea{resize:vertical;min-height:80px}
+
+/* applicant type toggle */
+.type-toggle{display:flex;gap:0;border:1.5px solid var(--g200);border-radius:8px;overflow:hidden;margin-bottom:0}
+.type-btn{flex:1;padding:10px;text-align:center;font-size:14px;font-weight:700;cursor:pointer;border:none;background:#fff;color:var(--g500);font-family:inherit;transition:all .15s}
+.type-btn.active{background:var(--primary);color:#fff}
+
+/* ── PHOTO ── */
+.photo-zone{border:2px dashed var(--g300);border-radius:12px;padding:32px 24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--g50)}
+.photo-zone:hover,.photo-zone.dragover{border-color:var(--primary);background:#eff6ff}
+.photo-zone-ico{font-size:36px;margin-bottom:10px}
+.photo-zone-txt{font-size:14px;color:var(--g500)}
+.photo-zone-sub{font-size:12px;color:var(--g300);margin-top:4px}
+.photo-previews{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.photo-thumb-wrap{position:relative}
+.photo-thumb{width:90px;height:90px;object-fit:cover;border-radius:8px;border:2px solid var(--g200)}
+.photo-remove{position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+/* ── STORAGE CALC ── */
+.calc-box{background:linear-gradient(135deg,#eff6ff,#f0fdf4);border:1px solid #bfdbfe;border-radius:12px;padding:20px;margin-top:20px}
+.calc-title{font-size:13px;font-weight:700;color:var(--primary);margin-bottom:14px}
+.calc-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;color:var(--g700)}
+.calc-row.total{border-top:1px solid #bfdbfe;padding-top:10px;margin-top:4px;font-size:15px;font-weight:800;color:var(--primary)}
+.calc-v{font-weight:700}
+
+/* ── QUOTE ── */
+.info-sum{background:var(--g50);border-radius:10px;padding:16px 18px;margin-bottom:18px}
+.irow{display:flex;gap:12px;font-size:13px;margin-bottom:8px}
+.irow:last-child{margin-bottom:0}
+.ilbl{color:var(--g500);min-width:100px;flex-shrink:0}
+.ival{color:var(--g900);font-weight:600}
+.quote-box{border:1.5px solid var(--g200);border-radius:12px;overflow:hidden;margin-bottom:18px}
+.quote-hdr{background:var(--primary);color:#fff;padding:14px 20px;font-size:14px;font-weight:700}
+.qrow{display:flex;justify-content:space-between;padding:13px 20px;border-bottom:1px solid var(--g100);font-size:13.5px}
+.qrow:last-child{border-bottom:none}
+.qrow.total{background:var(--g50);font-size:16px;font-weight:800;color:var(--primary)}
+.qlbl{color:var(--g700)}.qval{font-weight:700}
+.note-txt{font-size:12px;color:var(--g500);line-height:1.7;margin-bottom:18px}
+
+/* ── EXCHANGE RATE WIDGET ── */
+.exrate-box{background:#fff;border:1.5px solid var(--g200);border-radius:12px;padding:18px 20px;margin-bottom:20px}
+.exrate-title{font-size:13px;font-weight:700;color:var(--g700);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.exrate-row{display:flex;align-items:center;gap:10px;font-size:13px;flex-wrap:wrap}
+.exrate-lbl{color:var(--g500);white-space:nowrap}
+.exrate-input{width:100px;padding:7px 10px;border:1.5px solid var(--g200);border-radius:6px;font-size:14px;font-family:inherit;outline:none;text-align:right}
+.exrate-input:focus{border-color:var(--primary)}
+.exrate-result{margin-top:10px;background:var(--g50);border-radius:8px;padding:10px 14px;font-size:15px;font-weight:800;color:var(--primary)}
+
+/* ── NAV BTNS ── */
+.wiz-nav{display:flex;justify-content:space-between;margin-top:28px;gap:12px}
+.btn-prev,.btn-next,.btn-submit{padding:12px 28px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit}
+.btn-prev{background:#fff;color:var(--g700);border:1.5px solid var(--g300)}
+.btn-prev:hover{border-color:var(--primary);color:var(--primary)}
+.btn-next{background:var(--primary);color:#fff;border:none;margin-left:auto}
+.btn-next:hover{background:var(--primary-d)}
+.btn-submit{background:var(--accent);color:#fff;border:none;width:100%}
+.btn-submit:hover{background:#ea580c}
+
+/* ── SUCCESS ── */
+.success-wrap{text-align:center;padding:80px 24px}
+.success-ico{font-size:64px;margin-bottom:20px}
+.success-title{font-size:24px;font-weight:800;color:var(--primary);margin-bottom:10px}
+.success-sub{font-size:14px;color:var(--g500);line-height:1.7;margin-bottom:28px}
+.tracking-box{display:inline-block;background:var(--g50);border:1.5px solid var(--g200);border-radius:12px;padding:18px 40px;margin-bottom:28px}
+.tracking-lbl{font-size:12px;color:var(--g500);margin-bottom:4px}
+.tracking-num{font-size:22px;font-weight:800;color:var(--primary);letter-spacing:2px}
+.btn-home{background:var(--primary);color:#fff;border:none;border-radius:10px;padding:12px 32px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+
+/* ── 노선 상세 화면 ── */
+.detail-hero{background:linear-gradient(135deg,var(--primary),var(--primary-l));color:#fff;padding:36px 24px 28px;text-align:center}
+.detail-route-label{font-size:13px;color:rgba(255,255,255,.65);margin-bottom:10px;letter-spacing:.5px}
+.detail-route-title{font-size:28px;font-weight:800;letter-spacing:-1px;margin-bottom:8px}
+.detail-from{color:#fff}.detail-arr{color:var(--accent);margin:0 10px}
+.detail-to{color:rgba(255,255,255,.85)}
+.detail-transit{display:inline-block;background:rgba(255,255,255,.15);border-radius:20px;padding:4px 14px;font-size:13px;color:rgba(255,255,255,.85)}
+
+.detail-wrap{max-width:760px;margin:0 auto;padding:32px 24px 60px}
+
+.detail-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px}
+.detail-info-card{background:#fff;border-radius:12px;padding:20px 22px;box-shadow:var(--sh)}
+.dic-label{font-size:11.5px;font-weight:700;color:var(--g500);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.dic-value{font-size:16px;font-weight:800;color:var(--g900)}
+.dic-value.green{color:var(--success)}
+.dic-value.blue{color:var(--primary)}
+
+.detail-tags-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+
+.detail-estimate{background:#fff;border-radius:12px;box-shadow:var(--sh);overflow:hidden;margin-bottom:24px}
+.detail-est-hdr{background:var(--primary);color:#fff;padding:14px 20px;font-size:14px;font-weight:700}
+.detail-est-row{display:flex;justify-content:space-between;padding:13px 20px;border-bottom:1px solid var(--g100);font-size:13.5px}
+.detail-est-row:last-child{border-bottom:none}
+.detail-est-row.total{background:var(--g50);font-size:15px;font-weight:800;color:var(--primary)}
+.del{color:var(--g700)}.dev{font-weight:700}
+.det-note{font-size:12px;color:var(--g500);line-height:1.7;margin-bottom:24px}
+
+.detail-cta{display:flex;gap:12px}
+.btn-detail-back{flex:1;padding:13px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;background:#fff;color:var(--g700);border:1.5px solid var(--g300);transition:all .15s}
+.btn-detail-back:hover{border-color:var(--primary);color:var(--primary)}
+.btn-detail-next{flex:2;padding:13px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;background:var(--accent);color:#fff;border:none;transition:background .15s}
+.btn-detail-next:hover{background:#ea580c}
+
+/* ── 추천 노선 ── */
+.rec-section{margin-top:36px}
+.rec-title{font-size:18px;font-weight:800;color:var(--primary);margin-bottom:6px}
+.rec-sub{font-size:13px;color:var(--g500);margin-bottom:20px}
+.rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.rec-card{background:#fff;border-radius:12px;padding:20px 22px;box-shadow:var(--sh);border:1.5px solid var(--g200);cursor:pointer;transition:all .2s;display:flex;flex-direction:column;gap:8px}
+.rec-card:hover{border-color:var(--accent);box-shadow:0 6px 24px rgba(249,115,22,.12);transform:translateY(-2px)}
+.rec-route{font-size:16px;font-weight:800;color:var(--g900)}
+.rec-from{color:var(--primary)}.rec-arrow{color:var(--accent);margin:0 6px}
+.rec-to{color:var(--g700)}
+.rec-meta{display:flex;gap:8px;flex-wrap:wrap}
+.rec-tag{font-size:11.5px;padding:3px 9px;border-radius:20px;font-weight:600;background:#fff7ed;color:#ea580c}
+.rec-tag.blue{background:#eff6ff;color:var(--primary)}
+.rec-est{font-size:13px;color:var(--g500)}
+.rec-est strong{color:var(--success);font-weight:700}
+.rec-btn{align-self:flex-start;margin-top:4px;background:var(--accent);color:#fff;border:none;border-radius:6px;padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s}
+.rec-btn:hover{background:#ea580c}
+
+/* ── 중고차 항만 선택 ── */
+.car-hero{background:linear-gradient(135deg,var(--primary-d),var(--primary));color:#fff;padding:48px 24px 40px;text-align:center}
+.car-hero h2{font-size:24px;font-weight:800;margin-bottom:8px;letter-spacing:-.5px}
+.car-hero p{font-size:14px;color:rgba(255,255,255,.8)}
+.car-wrap{max-width:980px;margin:0 auto;padding:32px 24px 60px}
+.car-section-title{font-size:18px;font-weight:800;color:var(--primary);margin-bottom:4px}
+.car-section-sub{font-size:13px;color:var(--g500);margin-bottom:22px}
+
+.port-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.port-card{background:#fff;border-radius:14px;padding:22px;box-shadow:var(--sh);border:2px solid transparent;cursor:pointer;transition:all .2s}
+.port-card:hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:var(--sh2)}
+.port-card-hdr{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.port-flag{font-size:28px;line-height:1}
+.port-info{flex:1}
+.port-name{font-size:15px;font-weight:800;color:var(--g900);margin-bottom:2px}
+.port-region{font-size:12px;color:var(--g500)}
+.vessel-count-badge{background:#eff6ff;color:var(--primary);font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.port-meta-row{display:flex;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.port-meta-item{font-size:12.5px;color:var(--g700)}
+.port-meta-item strong{color:var(--primary);font-weight:700}
+.port-rate-box{background:var(--g50);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.port-rate-lbl{font-size:11.5px;color:var(--g500);margin-bottom:2px}
+.port-inland-note{font-size:10.5px;color:var(--g400);font-style:italic}
+.port-rate-val{font-size:16px;font-weight:800;color:var(--success);white-space:nowrap}
+.port-btn{display:block;width:100%;padding:10px;background:var(--primary);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s}
+.port-btn:hover{background:var(--primary-d)}
+
+/* ── 선박 목록 ── */
+.vessel-hero{background:linear-gradient(135deg,var(--primary),var(--primary-l));color:#fff;padding:36px 24px 28px}
+.vessel-port-country{font-size:13px;color:rgba(255,255,255,.65);margin-bottom:6px}
+.vessel-hero-title{font-size:26px;font-weight:800;margin-bottom:6px;letter-spacing:-.5px}
+.vessel-hero-sub{font-size:13px;color:rgba(255,255,255,.8)}
+.vessel-wrap{max-width:900px;margin:0 auto;padding:32px 24px 60px}
+.vessel-note{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:14px 18px;margin-bottom:24px;font-size:13px;color:#92400e;line-height:1.6}
+
+.vessel-list{display:flex;flex-direction:column;gap:16px}
+.vessel-card{background:#fff;border-radius:14px;padding:22px 24px;box-shadow:var(--sh);border:2px solid transparent;transition:border .2s}
+.vessel-card:hover{border-color:var(--accent)}
+.vessel-card-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;gap:12px}
+.vessel-name{font-size:18px;font-weight:800;color:var(--g900)}
+.vessel-type-lbl{font-size:12px;color:var(--g500);margin-top:3px}
+.discount-badge{background:var(--accent);color:#fff;font-size:14px;font-weight:800;padding:5px 16px;border-radius:20px;white-space:nowrap}
+.discount-badge.zero{background:var(--g200);color:var(--g600)}
+
+.vessel-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.vstat{background:var(--g50);border-radius:8px;padding:10px 12px}
+.vstat-lbl{font-size:10.5px;color:var(--g500);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.vstat-val{font-size:14px;font-weight:800;color:var(--g900)}
+.vstat-val.green{color:var(--success)}.vstat-val.orange{color:#ea580c}.vstat-val.blue{color:var(--primary)}
+
+.vessel-rate-row{background:linear-gradient(135deg,#eff6ff,#f0fdf4);border:1px solid #bfdbfe;border-radius:10px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.vrate-info{}
+.vrate-lbl{font-size:11.5px;color:var(--g500);margin-bottom:4px}
+.vrate-base{font-size:13px;color:var(--g400);text-decoration:line-through;margin-bottom:2px}
+.vrate-net{font-size:22px;font-weight:800;color:var(--success)}
+.vrate-net span{font-size:13px;font-weight:500;color:var(--g500)}
+.vrate-note{font-size:11px;color:var(--g500);margin-top:4px}
+.vessel-book-btn{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:12px 22px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s;white-space:nowrap;flex-shrink:0}
+.vessel-book-btn:hover{background:#ea580c}
+
+.spaces-wrap{margin-top:0}
+.spaces-track{height:6px;background:var(--g200);border-radius:3px;overflow:hidden;margin-bottom:5px}
+.spaces-fill{height:100%;border-radius:3px;background:var(--success);transition:width .4s}
+.spaces-fill.warn{background:#f59e0b}.spaces-fill.urgent{background:#ef4444}
+.spaces-meta{font-size:11.5px;color:var(--g500)}
+
+/* ══ DASHBOARD ══════════════════════════════════════ */
+.demo-bar{background:#1e293b;color:#94a3b8;font-size:12px;padding:8px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.demo-bar button{background:#334155;color:#e2e8f0;border:none;border-radius:6px;padding:4px 12px;font-size:12px;cursor:pointer;font-family:inherit}
+.demo-bar button:hover{background:#475569}
+.dash-hero{background:linear-gradient(135deg,var(--primary-d),var(--primary));color:#fff;padding:36px 24px 32px}
+.dash-greeting{font-size:22px;font-weight:800;margin-bottom:4px}
+.dash-sub{font-size:13px;color:rgba(255,255,255,.7);margin-bottom:24px}
+.dash-stats{display:flex;gap:16px;flex-wrap:wrap}
+.dash-stat{background:rgba(255,255,255,.12);border-radius:12px;padding:14px 20px;min-width:110px}
+.ds-val{font-size:28px;font-weight:800;color:#fff;margin-bottom:2px}
+.ds-val.transit{color:#86efac}.ds-val.action{color:#fbbf24}
+.ds-lbl{font-size:12px;color:rgba(255,255,255,.65)}
+.dash-wrap{max-width:900px;margin:0 auto;padding:28px 24px 60px}
+.dash-section-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.dash-section-title{font-size:18px;font-weight:800;color:var(--primary)}
+.btn-new-cargo{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-new-cargo:hover{background:#ea580c}
+/* Booking cards */
+.booking-card{background:#fff;border-radius:14px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:16px;border:2px solid var(--g200)}
+.booking-card.bc-action{border-color:#fcd34d;background:linear-gradient(to bottom right,#fff,#fffbeb)}
+.booking-card.bc-transit{border-color:#bbf7d0}
+.bc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.bc-left{flex:1;min-width:0}
+.bc-num{font-size:11.5px;font-weight:700;color:var(--g500);letter-spacing:.5px;margin-bottom:5px}
+.bc-route{font-size:17px;font-weight:800;color:var(--g900);margin-bottom:4px}
+.bc-arr{color:var(--accent);margin:0 6px}
+.bc-cargo{font-size:13px;color:var(--g500)}
+.bc-right{text-align:right;flex-shrink:0}
+.bc-date{font-size:11px;color:var(--g500);margin-top:6px}
+.bc-total{font-size:15px;font-weight:800;color:var(--primary);margin-top:4px}
+/* Status badges */
+.status-badge{display:inline-block;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;margin-bottom:6px}
+.st-quote{background:#eff6ff;color:var(--primary)}
+.st-storage{background:#fffbeb;color:#92400e;animation:pulse-badge 2s infinite}
+.st-vessel{background:#f5f3ff;color:#6d28d9}
+.st-transit{background:#f0fdf4;color:var(--success)}
+.st-done{background:var(--g100);color:var(--g500)}
+@keyframes pulse-badge{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.4)}50%{box-shadow:0 0 0 6px rgba(245,158,11,0)}}
+.bc-vessel-info{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--g700);background:var(--g50);border-radius:8px;padding:10px 14px;margin-top:12px}
+.disc-applied{color:var(--success);font-weight:700}
+.booking-action{margin-top:14px;background:linear-gradient(135deg,#fffbeb,#fff7ed);border:1px solid #fde68a;border-radius:10px;padding:14px 18px}
+.action-notice{font-size:13px;color:#92400e;margin-bottom:10px;line-height:1.6}
+.btn-select-vessel{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 20px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-select-vessel:hover{background:#ea580c}
+.booking-card.bc-done{border-color:#d1d5db;background:#f9fafb}
+.booking-action.completed-action{background:linear-gradient(135deg,#f0fdf4,#ecfdf5);border-color:#86efac}
+.action-notice.success{color:#166534}
+.btn-delete-booking{background:#fee2e2;color:#dc2626;border:1.5px solid #fca5a5;border-radius:8px;padding:8px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s}
+.btn-delete-booking:hover{background:#fecaca}
+/* Tracking */
+.tracking-section{background:linear-gradient(135deg,#eff6ff,#f0fdf4);border-radius:10px;padding:16px 18px;margin-top:14px}
+.track-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.track-label{font-size:12.5px;font-weight:700;color:var(--primary)}
+.track-live{font-size:11px;font-weight:700;color:var(--success);animation:blink-live 2s infinite}
+@keyframes blink-live{0%,100%{opacity:1}50%{opacity:.4}}
+.track-route-info{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.track-port{font-size:12px;font-weight:800;white-space:nowrap}
+.track-port.from{color:var(--primary)}.track-port.to{color:var(--g700)}
+.track-bar-wrap{flex:1}
+.track-bar{position:relative;height:10px;background:var(--g200);border-radius:5px;margin-bottom:4px;overflow:visible}
+.track-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--success));border-radius:5px;transition:width 0.28s linear}
+.track-vessel-icon{position:absolute;top:50%;transform:translateY(-50%);font-size:20px;transition:left 0.28s linear;line-height:1;z-index:1}
+.track-pct{font-size:11px;color:var(--g500);text-align:center}
+.track-detail{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--g700)}
+/* ══ 선박 선택 화면 ══════════════════════════════════ */
+.vsel-hero{background:linear-gradient(135deg,var(--primary),var(--primary-l));color:#fff;padding:36px 24px 28px;text-align:center}
+.vsel-hero-tag{font-size:12px;background:rgba(255,255,255,.2);display:inline-block;padding:3px 12px;border-radius:20px;margin-bottom:10px;letter-spacing:.5px}
+.vsel-hero-title{font-size:24px;font-weight:800;margin-bottom:10px;letter-spacing:-.5px}
+.vsel-cargo-info{font-size:13px;color:rgba(255,255,255,.8);display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.vsel-wrap{max-width:760px;margin:0 auto;padding:28px 24px 60px}
+.vsel-notice{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:14px 18px;margin-bottom:22px;font-size:13px;color:var(--primary);line-height:1.7}
+.vsel-card{background:#fff;border-radius:12px;padding:18px 20px;border:2px solid var(--g200);cursor:pointer;transition:all .2s;margin-bottom:12px}
+.vsel-card:hover{border-color:var(--primary-l);box-shadow:0 4px 16px rgba(26,60,110,.1)}
+.vsel-card.selected{border-color:var(--primary);background:#eff6ff}
+.vsel-card.vsel-urgent{border-color:#fca5a5;background:#fef2f2}
+.vsel-card.vsel-urgent:hover{border-color:#ef4444}
+.vsel-card.vsel-urgent.selected{border-color:#dc2626;background:#fee2e2}
+.vsel-card.vsel-warn{border-color:#fcd34d;background:#fffbeb}
+.vsel-card.vsel-warn:hover{border-color:#f59e0b}
+.vsel-card.vsel-warn.selected{border-color:#d97706;background:#fef3c7}
+.vsel-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;gap:10px}
+.vsel-name{font-size:16px;font-weight:800;color:var(--g900)}
+.vsel-type{font-size:12px;color:var(--g500);margin-top:2px}
+.vsel-badges{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.vsel-indicator{width:22px;height:22px;border-radius:50%;border:2px solid var(--g300);background:#fff;transition:all .15s;flex-shrink:0}
+.vsel-card.selected .vsel-indicator{background:var(--primary);border-color:var(--primary)}
+.vsel-card.vsel-urgent .vsel-indicator{border-color:#fca5a5}
+.vsel-card.vsel-urgent.selected .vsel-indicator{background:#dc2626;border-color:#dc2626}
+.imm-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap}
+.imm-badge.urgent{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;animation:pulse-imm 1.5s infinite}
+.imm-badge.warn{background:#fffbeb;color:#d97706;border:1px solid #fde68a}
+@keyframes pulse-imm{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.25)}50%{box-shadow:0 0 0 5px rgba(220,38,38,0)}}
+.vessel-warning{border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:12.5px;line-height:1.6;font-weight:600}
+.vessel-warning.urgent{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.vessel-warning.warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+/* ══ 결제 화면 ══════════════════════════════════════ */
+.pay-wrap{max-width:680px;margin:0 auto;padding:32px 24px 60px}
+.pay-title{font-size:22px;font-weight:800;color:var(--primary);margin-bottom:22px}
+.pay-info-card{background:var(--g50);border-radius:12px;padding:18px 20px;margin-bottom:20px}
+.pay-info-row{display:flex;gap:12px;font-size:13px;margin-bottom:10px}
+.pay-info-row:last-child{margin-bottom:0}
+.pay-info-lbl{color:var(--g500);min-width:90px;flex-shrink:0}
+.pay-info-val{color:var(--g900);font-weight:700}
+.pay-krw{background:linear-gradient(135deg,#f0fdf4,#eff6ff);border:1px solid #bbf7d0;border-radius:10px;padding:12px 18px;font-size:14px;font-weight:700;color:var(--primary);margin-bottom:20px}
+.pay-method{background:#fff;border:1.5px solid var(--g200);border-radius:12px;padding:18px 20px;margin-bottom:20px}
+.pm-title{font-size:13px;font-weight:700;color:var(--g700);margin-bottom:12px}
+.pm-options{display:flex;gap:10px;flex-wrap:wrap}
+.pm-opt{display:flex;align-items:center;gap:6px;padding:8px 14px;border:1.5px solid var(--g200);border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;color:var(--g700)}
+.pm-opt.active{border-color:var(--primary);color:var(--primary);background:#eff6ff}
+
+/* ── 브레이크벌크 선박 선택 (위자드 Step 3) ── */
+.bbk-vessel-card{background:#fff;border-radius:12px;padding:18px 20px;border:2px solid var(--g200);cursor:pointer;transition:all .2s}
+.bbk-vessel-card:hover{border-color:var(--primary-l);box-shadow:0 4px 16px rgba(26,60,110,.1)}
+.bbk-vessel-card.selected{border-color:var(--primary);background:#eff6ff;box-shadow:0 4px 16px rgba(26,60,110,.18)}
+.bbk-vessel-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;gap:10px}
+.bbk-vessel-name{font-size:16px;font-weight:800;color:var(--g900)}
+.bbk-vessel-type{font-size:12px;color:var(--g500);margin-top:2px}
+.bbk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.bbk-stat{background:var(--g50);border-radius:6px;padding:7px 10px}
+.bbk-stat-lbl{font-size:10px;color:var(--g500);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.bbk-stat-val{font-size:13px;font-weight:700;color:var(--g900)}
+.bbk-features{display:flex;gap:6px;flex-wrap:wrap}
+.bbk-feat-tag{font-size:11px;padding:2px 8px;border-radius:20px;background:#eff6ff;color:var(--primary);font-weight:600}
+.bbk-sel-row{display:flex;align-items:center;gap:8px}
+.bbk-sel-indicator{width:22px;height:22px;border-radius:50%;border:2px solid var(--g300);flex-shrink:0;transition:all .15s;background:#fff}
+.bbk-vessel-card.selected .bbk-sel-indicator{background:var(--primary);border-color:var(--primary)}
+.qrow-discount{color:var(--success)}
+
+@media(max-width:640px){
+  .svc-cards{grid-template-columns:1fr}
+  .fg2{grid-template-columns:1fr}
+  .fg3{grid-template-columns:1fr}
+  .wiz-card{padding:22px 16px}
+  .flow-steps{flex-wrap:wrap;justify-content:center;gap:20px}
+  .flow-step+.flow-step::before{display:none}
+  .flow-step{flex:0 0 calc(33% - 12px)}
+  .vessel-stats{grid-template-columns:1fr 1fr}
+  .port-grid{grid-template-columns:1fr}
+  .bbk-stats{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════
+     SCREEN 1: 로그인
+═══════════════════════════════ -->
+<div id="sc-login" class="screen active">
+  <div class="login-wrap">
+    <div class="login-logo">
+      <div class="brand">🚢 오토퍼스</div>
+      <div class="sub">자동차·화물 통합 플랫폼</div>
+    </div>
+    <div class="login-card">
+      <div class="lform-group">
+        <label>아이디</label>
+        <input type="text" id="loginId" placeholder="아이디를 입력하세요">
+      </div>
+      <div class="lform-group">
+        <label>비밀번호</label>
+        <input type="password" id="loginPw" placeholder="비밀번호를 입력하세요">
+      </div>
+      <button class="btn-login-submit" onclick="doLogin()">로그인</button>
+      <div class="login-note">베타 테스트 중 — 아무 계정으로나 입력 후 로그인하세요</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     SCREEN 2: 대시보드
+═══════════════════════════════ -->
+<div id="sc-dashboard" class="screen">
+  <header class="hdr">
+    <div class="hdr-logo">🚢 오토퍼스 <span class="logo-badge">BETA</span></div>
+    <div class="hdr-right">
+      <span class="hdr-user" id="hdrUserDash"></span>
+      <button class="btn-hdr" onclick="showScreen('sc-landing')">서비스 이용하기</button>
+      <button class="btn-hdr" onclick="doLogout()">로그아웃</button>
+    </div>
+  </header>
+  <div class="demo-bar">
+    🧪 데모 모드
+    <button onclick="simulateStorageComplete()">⚡ 견적접수 → 보관완료 전환 (시뮬레이션)</button>
+  </div>
+  <div class="dash-hero">
+    <div class="dash-greeting">안녕하세요, <span id="dashUserName">사용자</span>님! 👋</div>
+    <div class="dash-sub">오토퍼스에 등록된 화물 현황을 한눈에 확인하세요</div>
+    <div class="dash-stats">
+      <div class="dash-stat"><div class="ds-val" id="statTotal">0</div><div class="ds-lbl">전체 화물</div></div>
+      <div class="dash-stat"><div class="ds-val transit" id="statInTransit">0</div><div class="ds-lbl">운송 중</div></div>
+      <div class="dash-stat"><div class="ds-val action" id="statNeedAction">0</div><div class="ds-lbl">선박 선택 필요</div></div>
+    </div>
+  </div>
+  <div class="dash-wrap">
+    <div class="dash-section-hdr">
+      <div class="dash-section-title">📦 나의 화물 현황</div>
+      <button class="btn-new-cargo" onclick="showScreen('sc-landing')">+ 새 화물 접수</button>
+    </div>
+    <div id="bookingList"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     SCREEN: 선박 선택 (대시보드)
+═══════════════════════════════ -->
+<div id="sc-vessel-select" class="screen">
+  <header class="hdr">
+    <button class="btn-back" onclick="showDashboard()">← 대시보드로</button>
+    <div class="hdr-logo">🚢 오토퍼스</div>
+    <div class="hdr-right">
+      <span class="hdr-user" id="hdrUserVSel"></span>
+      <button class="btn-hdr" onclick="doLogout()">로그아웃</button>
+    </div>
+  </header>
+  <div class="vsel-hero">
+    <div class="vsel-hero-tag">보관 완료 — 선박 선택 단계</div>
+    <div class="vsel-hero-title">🚢 이용 선박을 선택하세요</div>
+    <div class="vsel-cargo-info">
+      <span id="vSelBookingNum">—</span>
+      <span>|</span>
+      <span id="vSelRoute">—</span>
+      <span>|</span>
+      <span id="vSelCargo">—</span>
+    </div>
+  </div>
+  <div class="vsel-wrap">
+    <div class="vsel-notice">
+      <strong>💡 선박 선택 안내</strong><br>
+      출발이 임박한 선박은 색상으로 구분됩니다. 할인율이 적용된 선박 선택 시 최종 견적에 반영됩니다. 출발 임박 선박 선택 시 즉시 서류 제출이 필요합니다.
+    </div>
+    <div id="dashVesselList"></div>
+    <div style="text-align:right;margin-top:20px">
+      <button class="btn-next" id="btnVSelNext" onclick="goToPayment()" disabled style="opacity:.45;cursor:not-allowed">견적 확인 및 결제 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     SCREEN: 결제 확인
+═══════════════════════════════ -->
+<div id="sc-payment" class="screen">
+  <header class="hdr">
+    <button class="btn-back" onclick="showScreen('sc-vessel-select')">← 선박 선택으로</button>
+    <div class="hdr-logo">🚢 오토퍼스</div>
+    <div class="hdr-right">
+      <span class="hdr-user" id="hdrUserPay"></span>
+      <button class="btn-hdr" onclick="doLogout()">로그아웃</button>
+    </div>
+  </header>
+  <div class="pay-wrap">
+    <div class="pay-title">최종 견적 확인 및 결제</div>
+    <div class="pay-info-card">
+      <div class="pay-info-row"><span class="pay-info-lbl">접수 번호</span><span class="pay-info-val" id="payBookingNum">—</span></div>
+      <div class="pay-info-row"><span class="pay-info-lbl">항로</span><span class="pay-info-val" id="payRoute">—</span></div>
+      <div class="pay-info-row"><span class="pay-info-lbl">선박명</span><span class="pay-info-val" id="payVessel">—</span></div>
+      <div class="pay-info-row"><span class="pay-info-lbl">출항 예정일</span><span class="pay-info-val" id="payVesselDep">—</span></div>
+    </div>
+    <div class="quote-box">
+      <div class="quote-hdr">최종 비용 내역 (USD)</div>
+      <div class="qrow"><span class="qlbl">기본 운임</span><span class="qval" id="payFreightBase">—</span></div>
+      <div class="qrow" id="payDiscRow">
+        <span class="qlbl qrow-discount" id="payDiscLbl">선박 할인</span>
+        <span class="qval qrow-discount" id="payDisc">—</span>
+      </div>
+      <div class="qrow"><span class="qlbl">보관료</span><span class="qval" id="payStorage">—</span></div>
+      <div class="qrow"><span class="qlbl">하역·취급비</span><span class="qval" id="payHandling">—</span></div>
+      <div class="qrow total"><span>합계 (VAT 별도)</span><span id="payTotal">—</span></div>
+    </div>
+    <div class="pay-krw" id="payKrw"></div>
+    <div class="pay-method">
+      <div class="pm-title">결제 수단 선택</div>
+      <div class="pm-options">
+        <label class="pm-opt active"><input type="radio" name="pm" checked> 전신환 (T/T)</label>
+        <label class="pm-opt"><input type="radio" name="pm"> 신용카드 (B2B)</label>
+        <label class="pm-opt"><input type="radio" name="pm"> 후불 정산</label>
+      </div>
+    </div>
+    <p class="note-txt">* 결제 확정 후 담당 매니저가 24시간 내 연락드립니다. 최종 금액은 화물 검수 후 확정됩니다.</p>
+    <button class="btn-submit" onclick="processPayment()">✅ 결제 확정 및 선박 배정 요청</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     SCREEN 2: 랜딩
+═══════════════════════════════ -->
+<div id="sc-landing" class="screen">
+  <header class="hdr">
+    <div class="hdr-logo">🚢 오토퍼스 <span class="logo-badge">BETA</span></div>
+    <div class="hdr-right">
+      <span class="hdr-user" id="hdrUser"></span>
+      <button class="btn-hdr" onclick="showDashboard()">← 대시보드</button>
+      <button class="btn-hdr" onclick="doLogout()">로그아웃</button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <h1>자동차와 화물, 하나의 플랫폼으로</h1>
+    <p>중고차 직거래부터 브레이크벌크 화물 발송까지 — 오토퍼스이 연결합니다</p>
+  </div>
+
+  <div class="svc-cards">
+    <!-- 중고차 -->
+    <div class="svc-card car" onclick="goToCarPorts()">
+      <div class="card-ico">🚗</div>
+      <div class="card-title">중고차 구매</div>
+      <div class="card-desc">국내 최다 중고차 매물을 비교하고<br>안전하게 직거래하세요.</div>
+      <div class="tags">
+        <span class="tag tag-b">실시간 시세</span>
+        <span class="tag tag-b">성능 검사서</span>
+        <span class="tag tag-b">안전 직거래</span>
+      </div>
+      <button class="card-btn cb-blue">둘러보기 →</button>
+    </div>
+
+    <!-- 브레이크벌크 -->
+    <div class="svc-card cargo" onclick="showScreen('sc-flow')">
+      <div class="card-ico">📦</div>
+      <div class="card-title">브레이크벌크 화물 발송</div>
+      <div class="card-desc">컨테이너에 담기 어려운 대형·특수 화물을<br>간편하게 접수하고 실시간 견적을 받으세요.</div>
+      <div class="tags">
+        <span class="tag tag-o">실시간 견적 (USD)</span>
+        <span class="tag tag-o">보관료 자동 계산</span>
+        <span class="tag tag-o">사진 접수</span>
+      </div>
+      <button class="card-btn cb-orange">시작하기 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     SCREEN 3: 플로우 안내
+═══════════════════════════════ -->
+<div id="sc-flow" class="screen">
+  <header class="hdr">
+    <button class="btn-back" onclick="showScreen('sc-landing')">← 돌아가기</button>
+    <div class="hdr-logo">🚢 오토퍼스</div>
+    <div class="hdr-right">
+      <span class="hdr-user" id="hdrUser2"></span>
+      <button class="btn-hdr" onclick="doLogout()">로그아웃</button>
+    </div>
+  </header>
+
+  <div class="flow-hero">
+    <h2>📦 브레이크벌크 화물 발송 안내</h2>
+    <p>아래 6단계 절차에 따라 간편하게 화물을 접수할 수 있습니다</p>
+  </div>
+
+  <div class="flow-wrap">
+    <div class="flow-title">화주 플랫폼 이용 흐름</div>
+
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div style="position:relative">
+          <div class="step-bubble">📍</div>
+          <div class="step-num">1</div>
+        </div>
+        <div class="step-name">출발지·목적지</div>
+        <div class="step-desc">화물을 보낼 출발지와 최종 목적지를 입력합니다</div>
+      </div>
+
+      <div class="flow-step">
+        <div style="position:relative">
+          <div class="step-bubble">📋</div>
+          <div class="step-num">2</div>
+        </div>
+        <div class="step-name">화물 정보</div>
+        <div class="step-desc">화물 종류, 수량, 무게, 크기(m)를 입력합니다</div>
+      </div>
+
+      <div class="flow-step">
+        <div style="position:relative">
+          <div class="step-bubble">📷</div>
+          <div class="step-num">3</div>
+        </div>
+        <div class="step-name">화물 사진</div>
+        <div class="step-desc">화물 사진을 최대 5장 업로드합니다</div>
+      </div>
+
+      <div class="flow-step">
+        <div style="position:relative">
+          <div class="step-bubble">🏭</div>
+          <div class="step-num">4</div>
+        </div>
+        <div class="step-name">보관 정보</div>
+        <div class="step-desc">창고 도착 예정 시간과 보관 기간을 입력합니다</div>
+      </div>
+
+      <div class="flow-step">
+        <div style="position:relative">
+          <div class="step-bubble">👤</div>
+          <div class="step-num">5</div>
+        </div>
+        <div class="step-name">접수자 정보</div>
+        <div class="step-desc">개인/법인 구분, 연락처, 이메일을 입력합니다</div>
+      </div>
+
+      <div class="flow-step">
+        <div style="position:relative">
+          <div class="step-bubble">💵</div>
+          <div class="step-num">6</div>
+        </div>
+        <div class="step-name">견적 확인</div>
+        <div class="step-desc">USD 운임 견적을 확인하고 화물을 접수합니다</div>
+      </div>
+    </div>
+
+    <div class="flow-note">
+      <div class="flow-note-title">📌 브레이크벌크 화물이란?</div>
+      <p>컨테이너에 적입하기 어려운 대형·중량·특수 화물(기계류, 중장비, 요트, 철구조물 등)을 낱개 단위로 선박에 적재하는 운송 방식입니다. 화물의 부피·무게 정보와 사진을 제출하면 보관 면적과 기간에 따른 견적을 즉시 산출해 드립니다.</p>
+    </div>
+
+    <!-- 추천 노선 -->
+    <div class="rec-section">
+      <div class="rec-title">🗺️ 추천 견적 노선</div>
+      <div class="rec-sub">자주 이용되는 노선을 선택하면 출발지·목적지가 자동으로 입력됩니다</div>
+      <div class="rec-grid" id="recGrid"></div>
+    </div>
+
+    <div class="flow-cta">
+      <button class="btn-start" onclick="startWizard()">직접 입력하고 시작하기 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     SCREEN 4: 노선 상세
+═══════════════════════════════ -->
+<div id="sc-route-detail" class="screen">
+  <header class="hdr">
+    <button class="btn-back" onclick="showScreen('sc-flow')">← 돌아가기</button>
+    <div class="hdr-logo">🚢 오토퍼스</div>
+    <div class="hdr-right">
+      <span class="hdr-user" id="hdrUser3"></span>
+      <button class="btn-hdr" onclick="doLogout()">로그아웃</button>
+    </div>
+  </header>
+
+  <div class="detail-hero">
+    <div class="detail-route-label">추천 견적 노선 상세</div>
+    <div class="detail-route-title">
+      <span class="detail-from" id="dtFrom">—</span>
+      <span class="detail-arr">→</span>
+      <span class="detail-to" id="dtTo">—</span>
+    </div>
+    <span class="detail-transit" id="dtTransit">—</span>
+  </div>
+
+  <div class="detail-wrap">
+
+    <div class="detail-cards">
+      <div class="detail-info-card">
+        <div class="dic-label">주요 화물 유형</div>
+        <div class="dic-value blue" id="dtType">—</div>
+      </div>
+      <div class="detail-info-card">
+        <div class="dic-label">예상 운임 (USD)</div>
+        <div class="dic-value green" id="dtEst">—</div>
+      </div>
+      <div class="detail-info-card">
+        <div class="dic-label">운항 소요일</div>
+        <div class="dic-value" id="dtTransit2">—</div>
+      </div>
+      <div class="detail-info-card">
+        <div class="dic-label">노선 특징</div>
+        <div class="dic-value" id="dtFeature">—</div>
+      </div>
+    </div>
+
+    <div class="detail-tags-row" id="dtTags"></div>
+
+    <div class="detail-estimate">
+      <div class="detail-est-hdr">예상 비용 내역 (USD)</div>
+      <div class="detail-est-row"><span class="del">기본 운임 (참고)</span><span class="dev" id="dtFreight">—</span></div>
+      <div class="detail-est-row"><span class="del">하역·취급비 (고정)</span><span class="dev">$150.00</span></div>
+      <div class="detail-est-row"><span class="del">보관료</span><span class="dev" style="color:var(--g500)">화물 정보 입력 후 확정</span></div>
+      <div class="detail-est-row total"><span>예상 합계 (VAT 별도)</span><span id="dtTotal">—</span></div>
+    </div>
+
+    <p class="det-note">
+      * 위 견적은 해당 노선의 참고 금액입니다. 화물의 실제 무게·부피 및 보관 기간에 따라 최종 금액이 달라질 수 있습니다.<br>
+      * 접수자 정보를 입력하시면 담당 매니저가 정확한 견적을 확정하여 연락드립니다.
+    </p>
+
+    <div class="detail-cta">
+      <button class="btn-detail-back" onclick="showScreen('sc-flow')">← 노선 목록으로</button>
+      <button class="btn-detail-next" onclick="goToApplicant()">접수자 정보 입력하기 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     SCREEN 5: WIZARD
+═══════════════════════════════ -->
+<div id="sc-wizard" class="screen">
+  <header class="hdr">
+    <button class="btn-back" onclick="showScreen('sc-flow')">← 돌아가기</button>
+    <div class="hdr-logo">🚢 오토퍼스</div>
+    <div style="width:80px"></div>
+  </header>
+
+  <div class="wiz-wrap">
+    <div class="wiz-prog" id="wizProg"></div>
+
+    <div class="wiz-card">
+
+      <!-- ── STEP 1: 출발지·목적지 ── -->
+      <div class="wiz-step" id="ws1">
+        <div class="step-title">① 출발지 · 목적지</div>
+        <div class="step-sub">화물을 보낼 출발 지역과 최종 목적지를 입력하세요</div>
+
+        <div class="fg2">
+          <div class="frow">
+            <label>출발지 <span class="req">*</span></label>
+            <input type="text" id="locFrom" placeholder="예: 로테르담, 롱비치, 함부르크">
+          </div>
+          <div class="frow">
+            <label>목적지 <span class="req">*</span></label>
+            <input type="text" id="locTo" placeholder="예: 부산, 인천, 울산">
+          </div>
+        </div>
+
+        <div class="frow">
+          <label>예상 출발일 <span class="req">*</span></label>
+          <input type="date" id="depDate">
+        </div>
+
+        <div class="wiz-nav">
+          <button class="btn-next" onclick="goStep(2)">다음: 화물 정보 →</button>
+        </div>
+      </div>
+
+      <!-- ── STEP 2: 화물 정보 ── -->
+      <div class="wiz-step" id="ws2">
+        <div class="step-title">② 화물 정보</div>
+        <div class="step-sub">화물의 종류, 수량, 크기를 정확히 입력해 주세요</div>
+
+        <div class="fg2">
+          <div class="frow">
+            <label>화물 종류 <span class="req">*</span></label>
+            <select id="cargoType">
+              <option value="">선택하세요</option>
+              <option>기계류·산업설비</option>
+              <option>차량·중장비</option>
+              <option>철강·금속</option>
+              <option>목재·원자재</option>
+              <option>요트·보트</option>
+              <option>기타 대형화물</option>
+            </select>
+          </div>
+          <div class="frow">
+            <label>개수 <span class="req">*</span></label>
+            <input type="number" id="cargoQty" placeholder="1" min="1" value="1">
+          </div>
+        </div>
+
+        <div class="frow">
+          <label>총 무게 (kg) <span class="req">*</span></label>
+          <input type="number" id="cargoWeight" placeholder="예: 5000" min="1" oninput="updateCalc()">
+        </div>
+
+        <div class="frow">
+          <label>화물 크기 — 가로 × 세로 × 높이 (m) <span class="req">*</span></label>
+          <div style="display:flex;align-items:center;gap:8px">
+            <input type="number" id="dimW" placeholder="가로(m)" min="0.1" step="0.1" oninput="updateCalc()" style="flex:1">
+            <span style="font-size:16px;color:var(--g300);font-weight:700;flex-shrink:0">×</span>
+            <input type="number" id="dimD" placeholder="세로(m)" min="0.1" step="0.1" oninput="updateCalc()" style="flex:1">
+            <span style="font-size:16px;color:var(--g300);font-weight:700;flex-shrink:0">×</span>
+            <input type="number" id="dimH" placeholder="높이(m)" min="0.1" step="0.1" oninput="updateCalc()" style="flex:1">
+          </div>
+        </div>
+
+        <div class="frow">
+          <label>특이사항</label>
+          <textarea id="cargoNote" placeholder="예: 크레인 하역 필요, 정밀기기 포함, 방수 포장 요망 등"></textarea>
+        </div>
+
+        <div class="wiz-nav">
+          <button class="btn-prev" onclick="goStep(1)">← 이전</button>
+          <button class="btn-next" onclick="goStep(3)">다음: 화물 사진 →</button>
+        </div>
+      </div>
+
+      <!-- ── STEP 3: 화물 사진 ── -->
+      <div class="wiz-step" id="ws3">
+        <div class="step-title">③ 화물 사진</div>
+        <div class="step-sub">화물 사진을 최대 5장 업로드해 주세요 (정확한 견적 산정에 도움이 됩니다)</div>
+
+        <div class="photo-zone" id="photoZone"
+             onclick="document.getElementById('photoInput').click()"
+             ondragover="onDragOver(event)" ondrop="onDrop(event)" ondragleave="onDragLeave()">
+          <div class="photo-zone-ico">📷</div>
+          <div class="photo-zone-txt">클릭하거나 파일을 여기에 드래그하세요</div>
+          <div class="photo-zone-sub">JPG · PNG · HEIC 지원 · 최대 5장</div>
+        </div>
+        <input type="file" id="photoInput" accept="image/*" multiple style="display:none" onchange="onPhotoInput(event)">
+        <div class="photo-previews" id="photoPrev"></div>
+
+        <div class="wiz-nav">
+          <button class="btn-prev" onclick="goStep(2)">← 이전</button>
+          <button class="btn-next" onclick="goStep(4)">다음: 보관 정보 →</button>
+        </div>
+      </div>
+
+      <!-- ── STEP 4: 보관 정보 ── -->
+      <div class="wiz-step" id="ws4">
+        <div class="step-title">④ 보관 정보</div>
+        <div class="step-sub">화물이 보관 창고에 도착하는 시간과 보관 기간을 입력해 주세요</div>
+
+        <div class="frow">
+          <label>보관 창고 도착 예정 시간 <span class="req">*</span></label>
+          <input type="datetime-local" id="arrivalTime">
+        </div>
+
+        <div class="fg2">
+          <div class="frow">
+            <label>예상 보관 기간 (일) <span class="req">*</span></label>
+            <input type="number" id="storageDays" placeholder="예: 7" min="1" oninput="updateCalc()">
+          </div>
+          <div class="frow">
+            <label>보관 방식</label>
+            <select id="storageType" onchange="updateCalc()">
+              <option value="out">야외 보관 (기본)</option>
+              <option value="in">실내 보관 (+50%)</option>
+              <option value="haz">위험물 격리 보관 (+100%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="calc-box">
+          <div class="calc-title">🧮 보관료 자동 계산 (USD)</div>
+          <div class="calc-row"><span>필요 면적 (가로×세로×1.3 여유율)</span><span class="calc-v" id="cArea">— ㎡</span></div>
+          <div class="calc-row"><span>단가</span><span class="calc-v" id="cRate">—</span></div>
+          <div class="calc-row"><span>보관 기간</span><span class="calc-v" id="cDays">— 일</span></div>
+          <div class="calc-row total"><span>예상 보관료</span><span class="calc-v" id="cTotal">크기와 기간을 입력하세요</span></div>
+        </div>
+
+        <div class="wiz-nav">
+          <button class="btn-prev" onclick="goStep(3)">← 이전</button>
+          <button class="btn-next" onclick="goStep(5)">다음: 접수자 정보 →</button>
+        </div>
+      </div>
+
+      <!-- ── STEP 5: 접수자 정보 ── -->
+      <div class="wiz-step" id="ws5">
+        <div class="step-title">⑤ 접수자 정보</div>
+        <div class="step-sub">화물 접수자 정보를 입력해 주세요</div>
+
+        <div class="frow">
+          <label>구분 <span class="req">*</span></label>
+          <div class="type-toggle">
+            <button class="type-btn active" id="typePersonBtn" onclick="setApplicantType('person')">개인</button>
+            <button class="type-btn" id="typeCorpBtn" onclick="setApplicantType('corp')">법인</button>
+          </div>
+        </div>
+
+        <div class="frow" id="nameRow">
+          <label id="nameLabel">성함 <span class="req">*</span></label>
+          <input type="text" id="applicantName" placeholder="이름을 입력하세요">
+        </div>
+
+        <div class="frow" id="corpManagerRow" style="display:none">
+          <label>담당자명 <span class="req">*</span></label>
+          <input type="text" id="corpManager" placeholder="담당자 이름을 입력하세요">
+        </div>
+
+        <div class="fg2">
+          <div class="frow">
+            <label>연락처 <span class="req">*</span></label>
+            <input type="tel" id="applicantTel" placeholder="예: 010-1234-5678">
+          </div>
+          <div class="frow">
+            <label>이메일 <span class="req">*</span></label>
+            <input type="email" id="applicantEmail" placeholder="예: name@company.com">
+          </div>
+        </div>
+
+        <div class="wiz-nav">
+          <button class="btn-prev" onclick="goStep(4)">← 이전</button>
+          <button class="btn-next" onclick="buildQuote();goStep(6)">다음: 견적 확인 →</button>
+        </div>
+      </div>
+
+      <!-- ── STEP 6: 견적 확인 ── -->
+      <div class="wiz-step" id="ws6">
+        <div class="step-title">⑥ 견적 확인</div>
+        <div class="step-sub">입력하신 정보를 바탕으로 산정된 예상 견적입니다</div>
+
+        <div class="info-sum" id="qSummary"></div>
+
+        <div class="quote-box">
+          <div class="quote-hdr">예상 비용 내역 (USD)</div>
+          <div class="qrow"><span class="qlbl">기본 운임</span><span class="qval" id="qFreight">—</span></div>
+          <div class="qrow"><span class="qlbl">보관료</span><span class="qval" id="qStorage">—</span></div>
+          <div class="qrow"><span class="qlbl">하역·취급비</span><span class="qval" id="qHandling">—</span></div>
+          <div class="qrow total"><span>합계 (VAT 별도)</span><span id="qTotal">—</span></div>
+        </div>
+
+        <!-- 환율 계산기 -->
+        <div class="exrate-box">
+          <div class="exrate-title">💱 실시간 환율 계산기</div>
+          <div class="exrate-row">
+            <span class="exrate-lbl">현재 환율</span>
+            <input type="number" class="exrate-input" id="exRate" value="1350" min="1" oninput="updateKrw()">
+            <span class="exrate-lbl">₩ / $</span>
+            <span style="font-size:11px;color:var(--g500)">(모의 환율 — 직접 수정 가능)</span>
+          </div>
+          <div class="exrate-result" id="krwResult">환율을 확인하세요</div>
+        </div>
+
+        <p class="note-txt">
+          * 이 견적은 예상금액이며, 실제 화물 검수 후 최종 확정됩니다.<br>
+          * 보험료, 통관비용 등은 별도 청구될 수 있습니다.
+        </p>
+
+        <p class="note-txt" style="color:#92400e;background:#fffbeb;border-radius:8px;padding:10px 14px;border:1px solid #fde68a">
+          💡 이 견적은 초기 예상금액입니다. <strong>화물 창고 도착 후 대시보드에서 선박을 선택하시면 할인율이 적용된 최종 견적이 확정됩니다.</strong>
+        </p>
+        <button class="btn-submit" onclick="submitCargo()">✅ 화물 접수하기</button>
+        <div class="wiz-nav" style="margin-top:16px">
+          <button class="btn-prev" onclick="goStep(5)">← 이전으로</button>
+        </div>
+      </div>
+
+    </div><!-- /.wiz-card -->
+  </div><!-- /.wiz-wrap -->
+</div>
+
+<!-- ═══════════════════════════════
+     SCREEN: 중고차 - PCTC 항만 선택
+═══════════════════════════════ -->
+<div id="sc-car-ports" class="screen">
+  <header class="hdr">
+    <button class="btn-back" onclick="showScreen('sc-landing')">← 돌아가기</button>
+    <div class="hdr-logo">🚢 오토퍼스</div>
+    <div class="hdr-right">
+      <span class="hdr-user" id="hdrUserCar"></span>
+      <button class="btn-hdr" onclick="doLogout()">로그아웃</button>
+    </div>
+  </header>
+
+  <div class="car-hero">
+    <h2>🚗 중고차 PCTC 수입 서비스</h2>
+    <p>출발 항만을 선택하시면 가동 가능한 선박과 각 선박의 할인율을 확인하실 수 있습니다</p>
+  </div>
+
+  <div class="car-wrap">
+    <div class="car-section-title">PCTC 접안 항만 선택</div>
+    <div class="car-section-sub">모든 요금은 해당 항만까지의 내륙운송비가 기본 운임에서 사전 차감된 <strong>순 운임(Net Rate)</strong>입니다</div>
+    <div class="port-grid" id="portGrid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     SCREEN: 중고차 - 선박 선택
+═══════════════════════════════ -->
+<div id="sc-car-vessels" class="screen">
+  <header class="hdr">
+    <button class="btn-back" onclick="showScreen('sc-car-ports')">← 항만 목록으로</button>
+    <div class="hdr-logo">🚢 오토퍼스</div>
+    <div class="hdr-right">
+      <span class="hdr-user" id="hdrUserVessel"></span>
+      <button class="btn-hdr" onclick="doLogout()">로그아웃</button>
+    </div>
+  </header>
+
+  <div class="vessel-hero">
+    <div class="vessel-port-country" id="vPortCountry">—</div>
+    <div class="vessel-hero-title" id="vPortName">—</div>
+    <div class="vessel-hero-sub" id="vPortSub">—</div>
+  </div>
+
+  <div class="vessel-wrap">
+    <div class="vessel-note">
+      ℹ️ 아래 운임은 <strong>해당 항만까지의 내륙운송비를 기본 운임에서 사전 차감한 순 운임</strong>입니다.
+      항만별로 내륙운송비 구조가 다르기 때문에, 선박별 요금에 이미 내륙운임이 반영되어 별도 청구되지 않습니다.
+    </div>
+    <div class="vessel-list" id="vesselList"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     SCREEN 5: SUCCESS
+═══════════════════════════════ -->
+<div id="sc-success" class="screen">
+  <header class="hdr">
+    <div class="hdr-logo">🚢 오토퍼스 <span class="logo-badge">BETA</span></div>
+    <div></div><div></div>
+  </header>
+  <div class="success-wrap">
+    <div class="success-ico" id="successIco">🎉</div>
+    <div class="success-title" id="successTitle">화물 접수가 완료되었습니다!</div>
+    <div class="success-sub" id="successSub">
+      담당 운송 매니저가 24시간 내에 연락드립니다.<br>
+      접수 번호로 화물 상태를 실시간으로 확인하실 수 있습니다.
+    </div>
+    <div class="tracking-box">
+      <div class="tracking-lbl">화물 접수 번호</div>
+      <div class="tracking-num" id="trackingNum">ABL-2026-00000</div>
+    </div><br><br>
+    <button class="btn-home" onclick="showDashboard()">대시보드에서 현황 확인 →</button>
+  </div>
+</div>
+
+<script>
+// ══ 대시보드 화물 데이터 ════════════════════════════════════
+let BOOKINGS = [];
+
+// ══ 대시보드 함수 ════════════════════════════════════════
+function showDashboard() {
+  document.getElementById('dashUserName').textContent = currentUserName;
+  renderDashboard();
+  showScreen('sc-dashboard');
+  startTrackingAnimation();
+}
+
+function renderDashboard() {
+  const total      = BOOKINGS.length;
+  const inTransit  = BOOKINGS.filter(b => b.status === 'in_transit').length;
+  const needAction = BOOKINGS.filter(b => b.status === 'storage_ready').length;
+  document.getElementById('statTotal').textContent      = total;
+  document.getElementById('statInTransit').textContent  = inTransit;
+  document.getElementById('statNeedAction').textContent = needAction;
+
+  const STATUS = {
+    quote:         { label:'견적 접수',   cls:'st-quote',   icon:'📋' },
+    storage_ready: { label:'보관 완료',   cls:'st-storage', icon:'🏭' },
+    vessel_assigned:{ label:'선박 배정',  cls:'st-vessel',  icon:'🚢' },
+    in_transit:    { label:'운송 중',     cls:'st-transit', icon:'🌊' },
+    completed:     { label:'완료',        cls:'st-done',    icon:'✅' }
+  };
+
+  if (BOOKINGS.length === 0) {
+    document.getElementById('bookingList').innerHTML = `
+      <div style="text-align:center;padding:60px 24px;color:var(--g500)">
+        <div style="font-size:48px;margin-bottom:16px">📦</div>
+        <div style="font-size:17px;font-weight:700;color:var(--g700);margin-bottom:8px">등록된 화물이 없습니다</div>
+        <div style="font-size:13px;line-height:1.7">새 화물을 접수하면 이곳에서 실시간으로 상태를 확인할 수 있습니다.</div>
+        <button onclick="showScreen('sc-landing')" style="margin-top:24px;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:12px 28px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">+ 첫 화물 접수하기</button>
+      </div>`;
+    return;
+  }
+  document.getElementById('bookingList').innerHTML = BOOKINGS.map(b => {
+    const s = STATUS[b.status] || STATUS.quote;
+    const vesselRow = (b.status === 'in_transit' || b.status === 'vessel_assigned') && b.vessel ? `
+      <div class="bc-vessel-info">
+        <span>🚢 ${b.vessel.name}</span>
+        <span>출항: ${b.vessel.dep}</span>
+        <span>도착 예정: ${b.vessel.arr}</span>
+        ${b.vessel.discount > 0 ? `<span class="disc-applied">${b.vessel.discount}% 할인 적용</span>` : ''}
+      </div>` : '';
+    const trackRow = b.status === 'in_transit' ? renderTrackingSection(b) : '';
+    const actionRow = b.status === 'storage_ready' ? `
+      <div class="booking-action">
+        <div class="action-notice">🏭 화물이 보관 창고에 도착하였습니다. 선박을 선택하여 운송을 시작하세요.</div>
+        <button class="btn-select-vessel" onclick="startVesselSelect('${b.num}')">🚢 선박 선택하기 →</button>
+      </div>`
+      : b.status === 'completed' ? `
+      <div class="booking-action completed-action">
+        <div class="action-notice success">✅ 화물이 목적지에 도착하였습니다. 배송이 완료되었습니다.</div>
+        <button class="btn-delete-booking" onclick="deleteBooking('${b.num}')">🗑️ 접수 삭제</button>
+      </div>` : '';
+    return `
+      <div class="booking-card ${b.status === 'storage_ready' ? 'bc-action' : b.status === 'in_transit' ? 'bc-transit' : b.status === 'completed' ? 'bc-done' : ''}">
+        <div class="bc-top">
+          <div class="bc-left">
+            <div class="bc-num">${b.num}</div>
+            <div class="bc-route"><span style="color:var(--primary);font-weight:700">${b.from}</span><span class="bc-arr">→</span><span>${b.to}</span></div>
+            <div class="bc-cargo">${b.cargo} · ${b.qty}개 · ${b.weightKg.toLocaleString()}kg</div>
+          </div>
+          <div class="bc-right">
+            <div class="status-badge ${s.cls}">${s.icon} ${s.label}</div>
+            <div class="bc-date">접수: ${b.createdAt}</div>
+            <div class="bc-total">${usd(b.quote.total)}</div>
+          </div>
+        </div>
+        ${vesselRow}${trackRow}${actionRow}
+      </div>`;
+  }).join('');
+}
+
+function renderTrackingSection(b) {
+  const pct = Math.min(100, ((trackPctMap[b.num] ?? (b.elapsedDays / b.transitDays) * 100)));
+  const remaining = Math.max(0, b.transitDays - b.elapsedDays);
+  return `
+    <div class="tracking-section">
+      <div class="track-hdr">
+        <span class="track-label">실시간 선박 위치 추적</span>
+        <span class="track-live">🟢 LIVE</span>
+      </div>
+      <div class="track-route-info">
+        <span class="track-port from">${b.from}</span>
+        <div class="track-bar-wrap">
+          <div class="track-bar">
+            <div class="track-fill" id="tFill-${b.num}" style="width:${pct.toFixed(1)}%"></div>
+            <div class="track-vessel-icon" id="tShip-${b.num}" style="left:${Math.max(0,pct-3).toFixed(1)}%">🚢</div>
+          </div>
+          <div class="track-pct" id="tPct-${b.num}">${pct.toFixed(0)}% 완료 · 잔여 약 ${remaining}일</div>
+        </div>
+        <span class="track-port to">${b.to}</span>
+      </div>
+      <div class="track-detail">
+        <span>출항일: ${b.vessel.dep}</span>
+        <span>도착 예정: ${b.vessel.arr}</span>
+        <span>경과: ${b.elapsedDays}일 / 전체 ${b.transitDays}일</span>
+      </div>
+    </div>`;
+}
+
+function startTrackingAnimation() {
+  if (trackingTimerId) clearInterval(trackingTimerId);
+  BOOKINGS.forEach(b => {
+    if (b.status === 'in_transit' && trackPctMap[b.num] == null)
+      trackPctMap[b.num] = (b.elapsedDays / b.transitDays) * 100;
+  });
+  trackingTimerId = setInterval(() => {
+    BOOKINGS.forEach(b => {
+      if (b.status !== 'in_transit') return;
+      trackPctMap[b.num] = Math.min(100, (trackPctMap[b.num] || 0) + 2);
+      const fill = document.getElementById('tFill-' + b.num);
+      const ship = document.getElementById('tShip-' + b.num);
+      const pct  = document.getElementById('tPct-'  + b.num);
+      const p = trackPctMap[b.num];
+      if (fill) fill.style.width = p.toFixed(1) + '%';
+      if (ship) ship.style.left  = Math.max(0, p - 3).toFixed(1) + '%';
+      if (pct)  pct.textContent  = p.toFixed(0) + '% 완료 · 잔여 약 ' + Math.max(0, Math.round(b.transitDays * (1 - p / 100))) + '일';
+    });
+  }, 300);
+}
+
+function deleteBooking(num) {
+  if (!confirm('이 접수 내역을 삭제하시겠습니까?')) return;
+  BOOKINGS = BOOKINGS.filter(b => b.num !== num);
+  delete trackPctMap[num];
+  renderDashboard();
+}
+
+function simulateStorageComplete() {
+  const b = BOOKINGS.find(b => b.status === 'quote');
+  if (b) { b.status = 'storage_ready'; renderDashboard(); }
+  else alert('전환할 "견적 접수" 상태 화물이 없습니다.');
+}
+
+// ══ 선박 선택 (대시보드에서) ═════════════════════════════
+function daysUntil(dateStr) {
+  const today = new Date(2026, 4, 17); // 2026-05-17
+  const dep   = new Date(dateStr);
+  return Math.ceil((dep - today) / 86400000);
+}
+
+function startVesselSelect(bookingNum) {
+  activeBookingNum = bookingNum;
+  dashVessel = null;
+  const b = BOOKINGS.find(b => b.num === bookingNum);
+  if (!b) return;
+  document.getElementById('vSelBookingNum').textContent = bookingNum;
+  document.getElementById('vSelRoute').textContent      = b.from + ' → ' + b.to;
+  document.getElementById('vSelCargo').textContent      = b.cargo + ' · ' + b.qty + '개 · ' + b.weightKg.toLocaleString() + 'kg';
+  document.querySelectorAll('.hdr-user').forEach(el => el.textContent = currentUserName + '님');
+  renderDashVessels();
+  showScreen('sc-vessel-select');
+}
+
+function renderDashVessels() {
+  document.getElementById('dashVesselList').innerHTML = BBK_VESSELS.map((v, i) => {
+    const days = daysUntil(v.dep);
+    let urg = '', warn = '';
+    if (days < 15) {
+      urg  = 'vsel-urgent';
+      warn = `<div class="vessel-warning urgent">⚠️ 출발 임박 — 출항까지 <strong>${days}일</strong> 남았습니다. 즉시 서류 제출이 필요하며 창고 도착 확인이 필수입니다. 적재 마감일이 매우 촉박합니다.</div>`;
+    } else if (days < 30) {
+      urg  = 'vsel-warn';
+      warn = `<div class="vessel-warning warn">⏰ 출발 주의 — 출항까지 <strong>${days}일</strong> 남았습니다. 통관 서류를 미리 준비하세요.</div>`;
+    }
+    const immBadge = days < 15 ? '<span class="imm-badge urgent">출발 임박</span>'
+                   : days < 30 ? '<span class="imm-badge warn">출발 주의</span>' : '';
+    return `
+      <div class="vsel-card ${urg}" id="vselc${i}" onclick="selectDashVessel(${i})">
+        <div class="vsel-hdr">
+          <div>
+            <div class="vsel-name">${v.name}</div>
+            <div class="vsel-type">${v.type}</div>
+          </div>
+          <div class="vsel-badges">
+            ${immBadge}
+            <span class="discount-badge ${v.discount === 0 ? 'zero' : ''}">${v.discount > 0 ? v.discount + '% 할인' : '정상가'}</span>
+            <div class="vsel-indicator" id="vselInd${i}"></div>
+          </div>
+        </div>
+        ${warn}
+        <div class="bbk-stats">
+          <div class="bbk-stat"><div class="bbk-stat-lbl">출항 예정</div><div class="bbk-stat-val">${v.dep} (${days}일 후)</div></div>
+          <div class="bbk-stat"><div class="bbk-stat-lbl">도착 예정</div><div class="bbk-stat-val">${v.arr}</div></div>
+          <div class="bbk-stat"><div class="bbk-stat-lbl">화물 용량</div><div class="bbk-stat-val">${v.dwtK} DWT</div></div>
+        </div>
+        <div class="bbk-features">${v.feats.map(f => `<span class="bbk-feat-tag">${f}</span>`).join('')}</div>
+      </div>`;
+  }).join('');
+  const btn = document.getElementById('btnVSelNext');
+  if (btn) { btn.disabled = true; btn.style.opacity = '.45'; btn.style.cursor = 'not-allowed'; }
+}
+
+function selectDashVessel(idx) {
+  dashVessel = BBK_VESSELS[idx];
+  BBK_VESSELS.forEach((_, i) => {
+    document.getElementById('vselc' + i).classList.toggle('selected', i === idx);
+    const ind = document.getElementById('vselInd' + i);
+    if (ind) { ind.style.background = i === idx ? 'var(--primary)' : ''; ind.style.borderColor = i === idx ? 'var(--primary)' : ''; }
+  });
+  const btn = document.getElementById('btnVSelNext');
+  if (btn) { btn.disabled = false; btn.style.opacity = '1'; btn.style.cursor = 'pointer'; }
+}
+
+function goToPayment() {
+  if (!dashVessel) return;
+  const b = BOOKINGS.find(b => b.num === activeBookingNum);
+  if (!b) return;
+  const discAmt    = Math.round(b.quote.freight * dashVessel.discount / 100);
+  const finalTotal = (b.quote.freight - discAmt) + b.quote.storage + b.quote.handling;
+  document.getElementById('payBookingNum').textContent = b.num;
+  document.getElementById('payRoute').textContent      = b.from + ' → ' + b.to;
+  document.getElementById('payVessel').textContent     = dashVessel.name + ' (' + dashVessel.type + ')';
+  document.getElementById('payVesselDep').textContent  = dashVessel.dep;
+  document.getElementById('payFreightBase').textContent = usd(b.quote.freight);
+  const discRow = document.getElementById('payDiscRow');
+  if (dashVessel.discount > 0) {
+    discRow.style.display = '';
+    document.getElementById('payDiscLbl').textContent = `선박 할인 — ${dashVessel.name} (${dashVessel.discount}%)`;
+    document.getElementById('payDisc').textContent    = '− ' + usd(discAmt);
+  } else { discRow.style.display = 'none'; }
+  document.getElementById('payStorage').textContent  = usd(b.quote.storage);
+  document.getElementById('payHandling').textContent = usd(b.quote.handling);
+  document.getElementById('payTotal').textContent    = usd(finalTotal);
+  document.getElementById('payKrw').textContent      = `≈ ₩${Math.round(finalTotal * 1350).toLocaleString('ko-KR')} (환율 ₩1,350/$ 기준)`;
+  showScreen('sc-payment');
+}
+
+function processPayment() {
+  if (!dashVessel || !activeBookingNum) return;
+  const b = BOOKINGS.find(b => b.num === activeBookingNum);
+  if (!b) return;
+  const discAmt   = Math.round(b.quote.freight * dashVessel.discount / 100);
+  const paidNum   = activeBookingNum;
+  b.status        = 'in_transit';
+  b.vessel        = { name: dashVessel.name, dep: dashVessel.dep, arr: dashVessel.arr, discount: dashVessel.discount };
+  b.elapsedDays   = 0;
+  b.transitDays   = 28;
+  b.quote.total   = (b.quote.freight - discAmt) + b.quote.storage + b.quote.handling;
+  activeBookingNum = null;
+  dashVessel = null;
+  showDashboard();
+  // 10초 후 운송 완료 자동 전환
+  setTimeout(() => {
+    const bk = BOOKINGS.find(b2 => b2.num === paidNum && b2.status === 'in_transit');
+    if (bk) {
+      bk.status = 'completed';
+      delete trackPctMap[paidNum];
+      if (document.getElementById('sc-dashboard').classList.contains('active')) renderDashboard();
+    }
+  }, 10000);
+}
+
+// ── 추천 노선 데이터 ──────────────────────────────────────
+const REC_ROUTES = [
+  { from:'로테르담',   to:'부산',  transit:'28일', type:'기계류·산업설비', est:'$2,800 ~',  tags:['유럽 정기항로','중장비 적합'] },
+  { from:'롱비치',     to:'인천',  transit:'14일', type:'차량·중장비',     est:'$2,100 ~',  tags:['미주 노선','차량 운송 최적'] },
+  { from:'함부르크',   to:'울산',  transit:'26일', type:'철강·금속',       est:'$3,200 ~',  tags:['유럽 직항','철강재 전용'] },
+  { from:'두바이',     to:'평택',  transit:'18일', type:'기계류·산업설비', est:'$2,500 ~',  tags:['중동 노선','설비 수출 다수'] },
+  { from:'싱가포르',   to:'광양',  transit:'6일',  type:'목재·원자재',     est:'$1,400 ~',  tags:['동남아 근거리','원자재 적합'] },
+  { from:'멕시코시티', to:'부산',  transit:'18일', type:'차량·중장비',     est:'$1,900 ~',  tags:['중남미 노선','차량 운송'] },
+];
+
+function renderRecRoutes() {
+  document.getElementById('recGrid').innerHTML = REC_ROUTES.map((r, i) => `
+    <div class="rec-card" onclick="pickRecRoute(${i})">
+      <div class="rec-route">
+        <span class="rec-from">${r.from}</span>
+        <span class="rec-arrow">→</span>
+        <span class="rec-to">${r.to}</span>
+      </div>
+      <div class="rec-meta">
+        ${r.tags.map(t => `<span class="rec-tag">${t}</span>`).join('')}
+        <span class="rec-tag blue">소요 ${r.transit}</span>
+      </div>
+      <div class="rec-est">주요 화물: ${r.type} &nbsp;·&nbsp; 예상 운임 <strong>${r.est}</strong></div>
+      <button class="rec-btn" onclick="event.stopPropagation();pickRecRoute(${i})">노선 상세 보기 →</button>
+    </div>
+  `).join('');
+}
+
+let selectedRoute = null;
+
+function pickRecRoute(idx) {
+  selectedRoute = REC_ROUTES[idx];
+  const r = selectedRoute;
+
+  // 헤더 노선 정보
+  document.getElementById('dtFrom').textContent    = r.from;
+  document.getElementById('dtTo').textContent      = r.to;
+  document.getElementById('dtTransit').textContent = '소요 ' + r.transit;
+  document.getElementById('dtTransit2').textContent = r.transit;
+
+  // 상세 카드
+  document.getElementById('dtType').textContent    = r.type;
+  document.getElementById('dtEst').textContent     = r.est;
+  document.getElementById('dtFeature').textContent = r.tags[0] || '—';
+
+  // 태그
+  document.getElementById('dtTags').innerHTML =
+    r.tags.map(t => `<span class="rec-tag">${t}</span>`).join('') +
+    `<span class="rec-tag blue">소요 ${r.transit}</span>`;
+
+  // 예상 견적 (기본 운임만 표시, 보관료 제외)
+  const baseFreight = 1500; // 추천 노선 기준 참고 기본 운임
+  document.getElementById('dtFreight').textContent = usd(baseFreight);
+  document.getElementById('dtTotal').textContent   = r.est + ' (보관료 제외)';
+
+  // 사용자 정보 동기화
+  document.getElementById('hdrUser3').textContent =
+    document.getElementById('hdrUser').textContent;
+
+  showScreen('sc-route-detail');
+}
+
+function goToApplicant() {
+  startWizard();
+  if (selectedRoute) {
+    document.getElementById('locFrom').value = selectedRoute.from;
+    document.getElementById('locTo').value   = selectedRoute.to;
+  }
+  goStep(5);
+}
+
+// ── 상수 ──────────────────────────────────────────────────
+const STEP_LABELS = ['출발지·목적지','화물 정보','화물 사진','보관 정보','접수자 정보','견적 확인'];
+const RATE_MAP = { out: 1.0, in: 1.5, haz: 2.0 };   // USD / ㎡ / day
+const RATE_LBL = { out: '$1.00/㎡/일 (야외)', in: '$1.50/㎡/일 (실내)', haz: '$2.00/㎡/일 (위험물)' };
+
+let curStep = 1, photos = [], storFee = 0, totalUsd = 0;
+let applicantType = 'person';
+let selectedBbkVessel = null;
+let dashVessel = null;
+let activeBookingNum = null;
+let currentUserName = '사용자';
+const trackPctMap = {};
+let trackingTimerId = null;
+
+// ── 초기화 ────────────────────────────────────────────────
+renderRecRoutes();
+
+// ── 화면 전환 ──────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0 });
+}
+
+// ── 로그인 ────────────────────────────────────────────────
+function doLogin() {
+  currentUserName = document.getElementById('loginId').value.trim() || '사용자';
+  document.querySelectorAll('.hdr-user').forEach(el => el.textContent = currentUserName + '님');
+  showDashboard();
+}
+
+function goToCarPorts() {
+  document.getElementById('hdrUserCar').textContent =
+    document.getElementById('hdrUser').textContent;
+  renderPortGrid();
+  showScreen('sc-car-ports');
+}
+
+function doLogout() {
+  document.getElementById('loginId').value = '';
+  document.getElementById('loginPw').value = '';
+  showScreen('sc-login');
+}
+
+// Enter 키 로그인
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('sc-login').classList.contains('active')) doLogin();
+});
+
+// ── 위자드 ────────────────────────────────────────────────
+function startWizard() {
+  curStep = 1; photos = []; storFee = 0; totalUsd = 0;
+  document.getElementById('photoPrev').innerHTML = '';
+  const today = new Date(); today.setDate(today.getDate() + 3);
+  document.getElementById('depDate').valueAsDate = today;
+  showScreen('sc-wizard');
+  renderProg();
+  document.querySelectorAll('.wiz-step').forEach(s => s.classList.remove('active'));
+  document.getElementById('ws1').classList.add('active');
+}
+
+function goStep(n) {
+  curStep = n;
+  document.querySelectorAll('.wiz-step').forEach(s => s.classList.remove('active'));
+  document.getElementById('ws' + n).classList.add('active');
+  renderProg();
+  window.scrollTo({ top: 56 });
+}
+
+function renderProg() {
+  let h = '';
+  STEP_LABELS.forEach((lbl, i) => {
+    const n = i + 1, done = n < curStep, active = n === curStep;
+    h += `<div class="step-item">
+      <div class="step-c ${done ? 'done' : active ? 'active' : ''}">${done ? '✓' : n}</div>
+      <div class="step-lbl ${active ? 'active' : ''}">${lbl}</div>
+    </div>`;
+    if (i < STEP_LABELS.length - 1) h += `<div class="step-conn ${done ? 'done' : ''}"></div>`;
+  });
+  document.getElementById('wizProg').innerHTML = h;
+}
+
+// ── 접수자 구분 ───────────────────────────────────────────
+function setApplicantType(type) {
+  applicantType = type;
+  document.getElementById('typePersonBtn').classList.toggle('active', type === 'person');
+  document.getElementById('typeCorpBtn').classList.toggle('active', type === 'corp');
+  document.getElementById('nameLabel').textContent = type === 'corp' ? '법인명 *' : '성함 *';
+  document.getElementById('applicantName').placeholder = type === 'corp' ? '법인명을 입력하세요' : '이름을 입력하세요';
+  document.getElementById('corpManagerRow').style.display = type === 'corp' ? 'block' : 'none';
+}
+
+// ── 사진 업로드 ───────────────────────────────────────────
+function onDragOver(e) { e.preventDefault(); document.getElementById('photoZone').classList.add('dragover'); }
+function onDragLeave() { document.getElementById('photoZone').classList.remove('dragover'); }
+function onDrop(e) {
+  e.preventDefault(); onDragLeave();
+  addPhotos([...e.dataTransfer.files].filter(f => f.type.startsWith('image/')));
+}
+function onPhotoInput(e) { addPhotos([...e.target.files]); e.target.value = ''; }
+
+function addPhotos(files) {
+  files.forEach(file => {
+    if (photos.length >= 5) return;
+    const idx = photos.push(file) - 1;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const wrap = document.createElement('div');
+      wrap.className = 'photo-thumb-wrap';
+      wrap.dataset.idx = idx;
+      wrap.innerHTML = `<img class="photo-thumb" src="${ev.target.result}">
+        <button class="photo-remove" onclick="removePhoto(this)">✕</button>`;
+      document.getElementById('photoPrev').appendChild(wrap);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function removePhoto(btn) {
+  const wrap = btn.closest('.photo-thumb-wrap');
+  photos.splice(+wrap.dataset.idx, 1);
+  wrap.remove();
+  document.querySelectorAll('#photoPrev .photo-thumb-wrap').forEach((w, i) => w.dataset.idx = i);
+}
+
+// ── 보관료 계산 (USD) ─────────────────────────────────────
+function updateCalc() {
+  const w    = +document.getElementById('dimW').value || 0;
+  const d    = +document.getElementById('dimD').value || 0;
+  const days = +document.getElementById('storageDays').value || 0;
+  const type = document.getElementById('storageType').value || 'out';
+  const rate = RATE_MAP[type];
+  const area = w && d ? Math.ceil((w * d * 1.3) * 10) / 10 : 0;
+  storFee = area * rate * days;
+
+  document.getElementById('cArea').textContent = area ? area.toFixed(1) + ' ㎡' : '— ㎡';
+  document.getElementById('cRate').textContent = RATE_LBL[type];
+  document.getElementById('cDays').textContent = days ? days + ' 일' : '— 일';
+  document.getElementById('cTotal').textContent = storFee ? usd(storFee) : '크기와 기간을 입력하세요';
+}
+
+// ── 견적 생성 ─────────────────────────────────────────────
+function buildQuote() {
+  const from  = document.getElementById('locFrom').value || '—';
+  const to    = document.getElementById('locTo').value   || '—';
+  const dep   = document.getElementById('depDate').value || '—';
+  const type  = document.getElementById('cargoType').value || '—';
+  const qty   = document.getElementById('cargoQty').value || '1';
+  const wt    = document.getElementById('cargoWeight').value || '—';
+  const days  = document.getElementById('storageDays').value || '—';
+  const name  = document.getElementById('applicantName').value || '—';
+  const tel   = document.getElementById('applicantTel').value || '—';
+  const email = document.getElementById('applicantEmail').value || '—';
+
+  document.getElementById('qSummary').innerHTML = `
+    <div class="irow"><span class="ilbl">항로</span><span class="ival">${from} → ${to}</span></div>
+    <div class="irow"><span class="ilbl">출발 예정일</span><span class="ival">${dep}</span></div>
+    <div class="irow"><span class="ilbl">화물 종류</span><span class="ival">${type}</span></div>
+    <div class="irow"><span class="ilbl">수량 / 무게</span><span class="ival">${qty}개 / ${wt} kg</span></div>
+    <div class="irow"><span class="ilbl">보관 기간</span><span class="ival">${days} 일</span></div>
+    <div class="irow"><span class="ilbl">접수자</span><span class="ival">${applicantType === 'corp' ? '[법인] ' : ''}${name} · ${tel}</span></div>
+    <div class="irow"><span class="ilbl">이메일</span><span class="ival">${email}</span></div>`;
+
+  const kg          = parseFloat(wt) || 1000;
+  const freightBase = Math.round(kg * 0.12 + 850);
+  const handling    = 150;
+  totalUsd = freightBase + storFee + handling;
+
+  document.getElementById('qFreight').textContent  = usd(freightBase);
+  document.getElementById('qStorage').textContent  = usd(storFee);
+  document.getElementById('qHandling').textContent = usd(handling);
+  document.getElementById('qTotal').textContent    = usd(totalUsd);
+  updateKrw();
+}
+
+// ── 환율 계산 ─────────────────────────────────────────────
+function updateKrw() {
+  const rate = parseFloat(document.getElementById('exRate').value) || 1350;
+  const krw  = Math.round(totalUsd * rate);
+  document.getElementById('krwResult').textContent =
+    totalUsd
+      ? `${usd(totalUsd)}  ≈  ₩${krw.toLocaleString('ko-KR')} (환율 ₩${rate.toLocaleString()}/$ 기준)`
+      : '견적을 먼저 확인하세요';
+}
+
+// ── 접수 완료 ─────────────────────────────────────────────
+function submitCargo() {
+  const num   = 'ABL-2026-' + Math.floor(10000 + Math.random() * 90000);
+  const from  = document.getElementById('locFrom').value || '—';
+  const to    = document.getElementById('locTo').value   || '—';
+  const type  = document.getElementById('cargoType').value || '기타 대형화물';
+  const qty   = parseInt(document.getElementById('cargoQty').value) || 1;
+  const wt    = parseFloat(document.getElementById('cargoWeight').value) || 1000;
+  const days  = parseInt(document.getElementById('storageDays').value) || 0;
+  const freight  = Math.round(wt * 0.12 + 850);
+  const storage  = Math.round(storFee);
+  const handling = 150;
+  const d = new Date();
+  const dateStr = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  BOOKINGS.unshift({
+    num, type:'breakbulk', from, to, cargo:type, qty, weightKg:wt,
+    storageDays:days, status:'quote', createdAt:dateStr,
+    quote:{ freight, storage, handling, total: freight+storage+handling }
+  });
+  document.getElementById('trackingNum').textContent = num;
+  document.getElementById('successIco').textContent   = '🎉';
+  document.getElementById('successTitle').textContent = '화물 접수가 완료되었습니다!';
+  document.getElementById('successSub').innerHTML     = `접수 번호 <strong>${num}</strong>이 등록되었습니다.<br>약 10초 후 보관 창고 도착 처리가 완료되어 선박을 선택할 수 있습니다.`;
+  showScreen('sc-success');
+  // 10초 후 자동 보관 완료 전환
+  setTimeout(() => {
+    const pending = BOOKINGS.find(bk => bk.num === num && bk.status === 'quote');
+    if (pending) pending.status = 'storage_ready';
+  }, 10000);
+}
+
+// ══════════════════════════════════════════════════════════
+// 브레이크벌크 선박 데이터 (위자드 Step 3)
+// ══════════════════════════════════════════════════════════
+const BBK_VESSELS = [
+  { name:'MARITIME EAGLE',   type:'MPV · 다목적화물선',    dep:'2026-05-29', arr:'2026-06-26', dwtK:'8,200',  discount:15,
+    feats:['소형 특수화물','갑판 적재','항온 화물칸'] },
+  { name:'GLOVIS COURIER',   type:'MPV · 다목적화물선',    dep:'2026-06-08', arr:'2026-07-06', dwtK:'8,500',  discount:0,
+    feats:['크레인 탑재','중량화물 가능','항온 화물칸'] },
+  { name:'BBC DIAMOND',      type:'중량화물 전문선',        dep:'2026-06-15', arr:'2026-07-13', dwtK:'12,000', discount:7,
+    feats:['500t 단일화물','갑판 적재','플로팅 크레인'] },
+  { name:'INDUSTRIAL STAR',  type:'MPV · 다목적화물선',    dep:'2026-06-22', arr:'2026-07-20', dwtK:'9,200',  discount:12,
+    feats:['오픈홀드 가능','갑판 적재','특수포장 지원'] },
+  { name:'HANSA DOVER',      type:'일반화물선',             dep:'2026-07-05', arr:'2026-08-02', dwtK:'7,800',  discount:5,
+    feats:['기계류 전문','항온 화물칸','소형 특수화물'] },
+  { name:'SAL HEAVY LIFT',   type:'중량화물 전문선',        dep:'2026-07-12', arr:'2026-08-09', dwtK:'14,000', discount:3,
+    feats:['대형화물 전문','세미 잠수 가능','특수 리프팅'] },
+];
+
+function renderBbkVessels() {
+  document.getElementById('bbkVesselList').innerHTML = BBK_VESSELS.map((v, i) => `
+    <div class="bbk-vessel-card" id="bvc${i}" onclick="selectBbkVessel(${i})">
+      <div class="bbk-vessel-hdr">
+        <div>
+          <div class="bbk-vessel-name">${v.name}</div>
+          <div class="bbk-vessel-type">${v.type}</div>
+        </div>
+        <div class="bbk-sel-row">
+          <span class="discount-badge ${v.discount === 0 ? 'zero' : ''}">${v.discount > 0 ? v.discount + '% 할인' : '정상가'}</span>
+          <div class="bbk-sel-indicator" id="bvInd${i}"></div>
+        </div>
+      </div>
+      <div class="bbk-stats">
+        <div class="bbk-stat">
+          <div class="bbk-stat-lbl">출항 예정</div>
+          <div class="bbk-stat-val">${v.dep}</div>
+        </div>
+        <div class="bbk-stat">
+          <div class="bbk-stat-lbl">도착 예정</div>
+          <div class="bbk-stat-val">${v.arr}</div>
+        </div>
+        <div class="bbk-stat">
+          <div class="bbk-stat-lbl">화물 용량</div>
+          <div class="bbk-stat-val">${v.dwtK} DWT</div>
+        </div>
+      </div>
+      <div class="bbk-features">
+        ${v.feats.map(f => `<span class="bbk-feat-tag">${f}</span>`).join('')}
+      </div>
+    </div>`).join('');
+  selectedBbkVessel = null;
+  const btn = document.getElementById('btnNextVessel');
+  if (btn) { btn.disabled = true; btn.style.opacity = '.45'; btn.style.cursor = 'not-allowed'; }
+}
+
+function selectBbkVessel(idx) {
+  selectedBbkVessel = BBK_VESSELS[idx];
+  BBK_VESSELS.forEach((_, i) => {
+    document.getElementById('bvc' + i).classList.toggle('selected', i === idx);
+    const ind = document.getElementById('bvInd' + i);
+    ind.style.background   = i === idx ? 'var(--primary)' : '';
+    ind.style.borderColor  = i === idx ? 'var(--primary)' : '';
+  });
+  const btn = document.getElementById('btnNextVessel');
+  btn.disabled = false; btn.style.opacity = '1'; btn.style.cursor = 'pointer';
+}
+
+function validateVesselAndGo() {
+  if (selectedBbkVessel) goStep(4);
+}
+
+// ── 유틸 ──────────────────────────────────────────────────
+function usd(n) {
+  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+// ══════════════════════════════════════════════════════════
+// 중고차 PCTC 항만 & 선박 데이터
+// baseRate = 기본 해상 운임에서 해당 항만까지의 내륙운송비를 사전 차감한 순운임($/대)
+// ══════════════════════════════════════════════════════════
+const PCTC_PORTS = [
+  {
+    id:'la', name:'로스앤젤레스 (LA / 롱비치)', shortName:'LA', country:'미국', region:'서부', flag:'🇺🇸',
+    transitDays:14, baseRate:1200,
+    inlandNote:'미국 서부 기준 내륙운송비 포함',
+    desc:'미국 최대 PCTC 터미널. 서부 캘리포니아 인근 차량에 최적.',
+    vessels:[
+      { name:'GLOVIS CROWN',    dep:'2026-06-07', arr:'2026-06-21', spaces:420, discount:0  },
+      { name:'HÖEGH TRIDENT',   dep:'2026-06-21', arr:'2026-07-05', spaces:185, discount:8  },
+      { name:'GLOVIS SUN',      dep:'2026-07-05', arr:'2026-07-19', spaces:350, discount:5  },
+    ]
+  },
+  {
+    id:'baltimore', name:'볼티모어', shortName:'볼티모어', country:'미국', region:'동부', flag:'🇺🇸',
+    transitDays:18, baseRate:1080,
+    inlandNote:'미국 동부 기준 내륙운송비 포함 (LA 대비 차감)',
+    desc:'미국 동부 주요 자동차 수출항. 동부·중서부 차량 내륙운송비 절감.',
+    vessels:[
+      { name:'MORNING CALM',     dep:'2026-06-10', arr:'2026-06-28', spaces:290, discount:10 },
+      { name:'GLOVIS SUPERIOR',  dep:'2026-06-24', arr:'2026-07-12', spaces:510, discount:3  },
+    ]
+  },
+  {
+    id:'brunswick', name:'브런즈윅 (GA)', shortName:'브런즈윅', country:'미국', region:'남동부', flag:'🇺🇸',
+    transitDays:20, baseRate:1150,
+    inlandNote:'미국 남동부 기준 내륙운송비 포함',
+    desc:'현대·기아 물량 다수. 남동부 인근 차량에 유리한 내륙 구조.',
+    vessels:[
+      { name:'GLOVIS COSMOS',    dep:'2026-06-12', arr:'2026-07-02', spaces:380, discount:7  },
+      { name:'STAR SIRIUS',      dep:'2026-07-10', arr:'2026-07-30', spaces:220, discount:15 },
+    ]
+  },
+  {
+    id:'bremerhaven', name:'브레머하펜', shortName:'브레머하펜', country:'독일', region:'유럽', flag:'🇩🇪',
+    transitDays:28, baseRate:1850,
+    inlandNote:'독일·서유럽 기준 내륙운송비 포함',
+    desc:'유럽 최대 PCTC 터미널. 독일·서유럽 차량 집산지.',
+    vessels:[
+      { name:'VIKING BRAVERY',   dep:'2026-06-03', arr:'2026-07-01', spaces:160, discount:12 },
+      { name:'GLOVIS CAPTAIN',   dep:'2026-06-17', arr:'2026-07-15', spaces:410, discount:5  },
+    ]
+  },
+  {
+    id:'zeebrugge', name:'제브러허', shortName:'제브러허', country:'벨기에', region:'유럽', flag:'🇧🇪',
+    transitDays:26, baseRate:1800,
+    inlandNote:'벨기에·서유럽 기준 내륙운송비 포함',
+    desc:'서유럽 완성차 물류 거점. 브레머하펜과 함께 유럽 양대 PCTC 항.',
+    vessels:[
+      { name:'HÖEGH OSLO',       dep:'2026-06-08', arr:'2026-07-04', spaces:240, discount:6  },
+      { name:'GLOVIS NAVIGATOR', dep:'2026-06-22', arr:'2026-07-18', spaces:330, discount:9  },
+    ]
+  },
+  {
+    id:'nagoya', name:'나고야', shortName:'나고야', country:'일본', region:'중부', flag:'🇯🇵',
+    transitDays:3, baseRate:680,
+    inlandNote:'나고야·중부 기준 내륙운송비 포함',
+    desc:'도요타 주력 수출항. 일본 최대 자동차 수출 물량 처리.',
+    vessels:[
+      { name:'GLOVIS LARA',      dep:'2026-06-04', arr:'2026-06-07', spaces:550, discount:0  },
+      { name:'HÖEGH JUNO',       dep:'2026-06-11', arr:'2026-06-14', spaces:480, discount:4  },
+      { name:'GLOVIS MELODY',    dep:'2026-06-18', arr:'2026-06-21', spaces:310, discount:10 },
+    ]
+  },
+  {
+    id:'yokohama', name:'요코하마', shortName:'요코하마', country:'일본', region:'관동', flag:'🇯🇵',
+    transitDays:3, baseRate:700,
+    inlandNote:'요코하마·관동 기준 내륙운송비 포함',
+    desc:'닛산·스바루 주력 수출항. 관동 지역 차량 최단 경로.',
+    vessels:[
+      { name:'MORNING CROWN',    dep:'2026-06-06', arr:'2026-06-09', spaces:400, discount:2  },
+      { name:'GLOVIS SUNRISE',   dep:'2026-06-20', arr:'2026-06-23', spaces:270, discount:6  },
+    ]
+  },
+];
+
+let selectedPort = null;
+
+function renderPortGrid() {
+  document.getElementById('portGrid').innerHTML = PCTC_PORTS.map((p, i) => {
+    const maxDisc = Math.max(...p.vessels.map(v => v.discount));
+    const minNet  = Math.min(...p.vessels.map(v => Math.round(p.baseRate * (1 - v.discount / 100))));
+    return `
+    <div class="port-card" onclick="pickPort(${i})">
+      <div class="port-card-hdr">
+        <div class="port-flag">${p.flag}</div>
+        <div class="port-info">
+          <div class="port-name">${p.name}</div>
+          <div class="port-region">${p.country} · ${p.region}</div>
+        </div>
+        <span class="vessel-count-badge">선박 ${p.vessels.length}척</span>
+      </div>
+      <div class="port-meta-row">
+        <div class="port-meta-item">⏱ 한국까지 <strong>${p.transitDays}일</strong></div>
+        <div class="port-meta-item">🏷 최대 할인 <strong style="color:var(--accent)">${maxDisc > 0 ? maxDisc + '%' : '없음'}</strong></div>
+      </div>
+      <div class="port-rate-box">
+        <div>
+          <div class="port-rate-lbl">내륙운송비 포함 순 운임 (대당)</div>
+          <div class="port-inland-note">${p.inlandNote}</div>
+        </div>
+        <div class="port-rate-val">$${minNet.toLocaleString('en-US')} ~</div>
+      </div>
+      <button class="port-btn" onclick="event.stopPropagation();pickPort(${i})">선박 조회 →</button>
+    </div>`;
+  }).join('');
+}
+
+function pickPort(idx) {
+  selectedPort = PCTC_PORTS[idx];
+  const p = selectedPort;
+  document.getElementById('vPortCountry').textContent  = p.flag + ' ' + p.country + ' · ' + p.region;
+  document.getElementById('vPortName').textContent     = p.name + ' 출항 가능 선박';
+  document.getElementById('vPortSub').textContent      = `한국까지 약 ${p.transitDays}일 소요 · ${p.vessels.length}척 운항 중`;
+  document.getElementById('hdrUserVessel').textContent = document.getElementById('hdrUser').textContent;
+  renderVesselList();
+  showScreen('sc-car-vessels');
+}
+
+function renderVesselList() {
+  const p = selectedPort;
+  const CAP = 600; // 선박 최대 가용 기준 (표시용)
+  document.getElementById('vesselList').innerHTML = p.vessels.map(v => {
+    const netRate  = Math.round(p.baseRate * (1 - v.discount / 100));
+    const pct      = Math.round((v.spaces / CAP) * 100);
+    const fillCls  = pct < 30 ? 'urgent' : pct < 55 ? 'warn' : '';
+    const spaceLbl = pct < 30 ? '⚠️ 마감 임박' : pct < 55 ? '보통' : '여유 있음';
+    return `
+    <div class="vessel-card">
+      <div class="vessel-card-hdr">
+        <div>
+          <div class="vessel-name">${v.name}</div>
+          <div class="vessel-type-lbl">PCTC · 완성차 전용 선박</div>
+        </div>
+        <span class="discount-badge ${v.discount === 0 ? 'zero' : ''}">${v.discount > 0 ? v.discount + '% 할인' : '정상가'}</span>
+      </div>
+
+      <div class="vessel-stats">
+        <div class="vstat">
+          <div class="vstat-lbl">출항 예정</div>
+          <div class="vstat-val blue">${v.dep}</div>
+        </div>
+        <div class="vstat">
+          <div class="vstat-lbl">한국 도착</div>
+          <div class="vstat-val">${v.arr}</div>
+        </div>
+        <div class="vstat">
+          <div class="vstat-lbl">가용 공간</div>
+          <div class="vstat-val ${pct < 30 ? 'orange' : 'green'}">${v.spaces}대</div>
+        </div>
+        <div class="vstat">
+          <div class="vstat-lbl">할인율</div>
+          <div class="vstat-val ${v.discount > 0 ? 'orange' : ''}">${v.discount > 0 ? v.discount + '%' : '—'}</div>
+        </div>
+      </div>
+
+      <div class="vessel-rate-row">
+        <div class="vrate-info">
+          <div class="vrate-lbl">내륙운송비 포함 순 운임 (대당)</div>
+          ${v.discount > 0 ? `<div class="vrate-base">$${p.baseRate.toLocaleString('en-US')}</div>` : ''}
+          <div class="vrate-net">$${netRate.toLocaleString('en-US')}<span> /대</span></div>
+          <div class="vrate-note">* 보험료·통관비 별도 | 최종 운임 담당자 확인 후 확정</div>
+        </div>
+        <button class="vessel-book-btn" onclick="bookVessel('${v.name}', ${netRate}, '${p.name}')">이 선박으로 신청 →</button>
+      </div>
+
+      <div class="spaces-wrap">
+        <div class="spaces-track">
+          <div class="spaces-fill ${fillCls}" style="width:${Math.min(pct,100)}%"></div>
+        </div>
+        <div class="spaces-meta">잔여 공간 ${spaceLbl} · ${v.spaces}대 가용</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function bookVessel(vesselName, netRate, portName) {
+  const num = 'ACR-2026-' + Math.floor(10000 + Math.random() * 90000);
+  document.getElementById('trackingNum').textContent = num;
+  document.getElementById('successIco').textContent   = '🚗';
+  document.getElementById('successTitle').textContent = '선박 예약 신청이 완료되었습니다!';
+  document.getElementById('successSub').innerHTML     =
+    `<strong>${portName}</strong> 출항 <strong>${vesselName}</strong> 선박 예약 신청이 접수되었습니다.<br>
+     담당 매니저가 24시간 내에 정확한 견적과 함께 연락드립니다.`;
+  showScreen('sc-success');
+}
+</script>
+</body>
+</html>
